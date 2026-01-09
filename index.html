@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Japanese Vocabulary Quiz</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; padding: 20px; }
+        .container { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 100%; max-width: 650px; }
+        h1 { color: #2c3e50; text-align: center; margin-bottom: 10px; }
+        .subtitle { text-align: center; color: #7f8c8d; margin-bottom: 20px; font-size: 0.9rem; }
+        .controls { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center; }
+        select, button { padding: 10px; border-radius: 6px; border: 1px solid #ddd; font-size: 1rem; }
+        button { cursor: pointer; background-color: #3498db; color: white; border: none; transition: background 0.3s; }
+        button:hover { background-color: #2980b9; }
+        button#reveal-btn { background-color: #e67e22; }
+        button#reveal-btn:hover { background-color: #d35400; }
+        .quiz-area { border-top: 2px solid #eee; padding-top: 20px; min-height: 220px; text-align: center; }
+        .question { font-size: 2rem; font-weight: bold; margin-bottom: 15px; color: #2c3e50; }
+        .example { font-style: italic; color: #7f8c8d; margin-bottom: 20px; display: block; min-height: 1.2em; font-size: 1.2rem; }
+        .answer-box { margin-top: 20px; padding: 15px; background: #f9f9f9; border-radius: 8px; border-left: 5px solid #27ae60; }
+        .answer { font-size: 1.6rem; color: #27ae60; font-weight: bold; margin-bottom: 5px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Japanese Quiz</h1>
+    <div class="subtitle">Complete Master List: Multi-Chapter Study Tool</div>
+    
+    <div class="controls">
+        <select id="vocab-type">
+            <optgroup label="Course Chapters">
+                <option value="chapter1">Chapter 1 (Basic Objects)</option>
+                <option value="chapter2">Chapter 2 (Countries & Classroom)</option>
+                <option value="chapter3">Chapter 3</option>
+                <option value="chapter4">Chapter 4</option>
+                <option value="chapter5">Chapter 5</option>
+                <option value="chapter6">Chapter 6</option>
+                <option value="chapter7">Chapter 7</option>
+                <option value="chapter8">Chapter 8</option>
+                <option value="chapter9">Chapter 9</option>
+                <option value="chapter10">Chapter 10</option>
+                <option value="chapter11">Chapter 11</option>
+                <option value="chapter12">Chapter 12</option>
+                <option value="chapter13">Chapter 13</option>
+                <option value="chapter14">Chapter 14</option>
+                <option value="chapter15">Chapter 15</option>
+                <option value="chapter16">Chapter 16</option>
+                <option value="chapter17">Chapter 17</option>
+                <option value="chapter18">Chapter 18</option>
+            </optgroup>
+            <optgroup label="Kana">
+                <option value="hiragana">Hiragana (Basic)</option>
+                <option value="katakana">Katakana (Basic)</option>
+            </optgroup>
+            <optgroup label="General Categories">
+                <option value="verbs">Verbs (50)</option>
+                <option value="nouns">Nouns (50)</option>
+                <option value="adjectives">Adjectives (50)</option>
+                <option value="particles">Particles (14)</option>
+                <option value="questions">Question Words (15)</option>
+            </optgroup>
+        </select>
+        <select id="quiz-lang">
+            <option value="jp">Show Japanese First</option>
+            <option value="en">Show English/Turkish First</option>
+        </select>
+        <button onclick="startQuiz()">Start Quiz</button>
+    </div>
+
+    <div id="quiz-ui" class="quiz-area hidden">
+        <div id="question-text" class="question"></div>
+        <div id="example-prompt" class="example"></div>
+        
+        <div id="answer-container" class="answer-box hidden">
+            <div id="answer-text" class="answer"></div>
+            <div id="example-answer" class="example" style="color: #27ae60;"></div>
+        </div>
+        
+        <div class="controls">
+            <button id="reveal-btn" onclick="showAnswer()">Show Answer</button>
+            <button onclick="nextQuestion()">Next Word</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const chapter1 = [
+        { q_jp: "Ie (いえ)", q_en: "House / Ev", ex: "Ooki ie desu. (It is a big house.)" },
+        { q_jp: "Isu (いす)", q_en: "Chair / Sandalye", ex: "Isu ni suwarimasu. (I sit on the chair.)" },
+        { q_jp: "Tsukue (つくえ)", q_en: "Desk / Masa", ex: "Tsukue no ue ni hon ga arimasu. (There is a book on the desk.)" },
+        { q_jp: "Mado (まど)", q_en: "Window / Pencere", ex: "Mado o akemasu. (I open the window.)" },
+        { q_jp: "Hon (ほん)", q_en: "Book / Kitap", ex: "Hon o yomimasu. (I read a book.)" },
+        { q_jp: "Yasai (やさい)", q_en: "Vegetable / Sebze", ex: "Yasai o tabemasu. (I eat vegetables.)" },
+        { q_jp: "Sakana (さかな)", q_en: "Fish / Balık", ex: "Sakana ga suki desu. (I like fish.)" },
+        { q_jp: "Tenpura (てんぷら)", q_en: "Tenpura", ex: "Tenpura wa oishii desu. (Tenpura is delicious.)" },
+        { q_jp: "Tamago (たまご)", q_en: "Egg / Yumurta", ex: "Tamago o kaimasu. (I buy eggs.)" },
+        { q_jp: "Ocha (おちゃ)", q_en: "Tea / Çay", ex: "Ocha o nomimasu. (I drink tea.)" },
+        { q_jp: "Kazoku (かぞく)", q_en: "Family / Aile", ex: "Kazoku wa gonin desu. (There are five people in my family.)" },
+        { q_jp: "Inu (いぬ)", q_en: "Dog / Köpek", ex: "Inu ga imasu. (There is a dog.)" },
+        { q_jp: "Neko (ねこ)", q_en: "Cat / Kedi", ex: "Neko wa chiisai desu. (The cat is small.)" },
+        { q_jp: "Sora (そら)", q_en: "Sky / Gökyüzü", ex: "Sora wa aoi desu. (The sky is blue.)" },
+        { q_jp: "Umi (うみ)", q_en: "Sea / Deniz", ex: "Umi de oyogimasu. (I swim in the sea.)" },
+        { q_jp: "Yama (やま)", q_en: "Mountain / Dağ", ex: "Fuji-san wa takai yama desu. (Mt. Fuji is a tall mountain.)" },
+        { q_jp: "Asa (あさ)", q_en: "Morning / Sabah", ex: "Asa rokuji ni okimasu. (I wake up at 6 AM.)" },
+        { q_jp: "Hiru (ひる)", q_en: "Noon / Öğle", ex: "Hiru ni nattara tabemashou. (Let's eat when it becomes noon.)" },
+        { q_jp: "Yoru (よる)", q_en: "Evening / Akşam", ex: "Yoru wa terebi o mimasu. (I watch TV in the evening.)" },
+        { q_jp: "Tookyoo (とうきょう)", q_en: "Tokyo", ex: "Tookyoo ni ikimasu. (I'm going to Tokyo.)" },
+        { q_jp: "Nihongo (にほんご)", q_en: "Japanese Language / Japonca", ex: "Nihongo wa omoshiroi desu. (Japanese is interesting.)" },
+        { q_jp: "Fujisan (ふじさん)", q_en: "Mt. Fuji", ex: "Fujisan wa kirei desu. (Mt. Fuji is beautiful.)" },
+        { q_jp: "Arigatoo gozaimasu (ありがとうございます)", q_en: "Thank you / Teşekkür ederim", ex: "Arigatoo gozaimasu." },
+        { q_jp: "Ohayoo gozaimasu (おはようございます)", q_en: "Good morning / Günaydın", ex: "Sensee, ohayoo gozaimasu. (Teacher, good morning.)" },
+        { q_jp: "Konnichiwa (こんにちは)", q_en: "Hello / Merhaba", ex: "Konnichiwa, o-genki desu ka? (Hello, how are you?)" },
+        { q_jp: "Konbanwa (こんばんは)", q_en: "Good evening / İyi akşamlar", ex: "Konbanwa, osaki ni shitsuree-shimasu. (Good evening, I am leaving now.)" },
+        { q_jp: "Sayoonara (さようなら)", q_en: "Goodbye / Hoşça kal", ex: "Sayoonara, mata ashita. (Goodbye, see you tomorrow.)" },
+        { q_jp: "Sumimasen (すみません)", q_en: "Excuse me / Afedersiniz", ex: "Sumimasen, toire wa doko desu ka? (Excuse me, where is the toilet?)" }
+    ];
+
+    const chapter2 = [
+        { q_jp: "Namae (なまえ)", q_en: "Name / İsim", ex: "Onamae wa nan desu ka? (What is your name?)" },
+        { q_jp: "Kuni (くに)", q_en: "Country / Ülke", ex: "Okuni wa doko desu ka? (Where is your country?)" },
+        { q_jp: "Machi (まち)", q_en: "Town / City / Şehir", ex: "Kirei na machi desu. (It's a beautiful town.)" },
+        { q_jp: "Nihon (にほん)", q_en: "Japan / Japonya", ex: "Nihon ni ikitai desu. (I want to go to Japan.)" },
+        { q_jp: "Amerika (アメリカ)", q_en: "USA / Amerika", ex: "Amerika kara kimashita. (I came from America.)" },
+        { q_jp: "Igirisu (イギリス)", q_en: "UK / İngiltere", ex: "Igirisu-jin desu ka? (Are you British?)" },
+        { q_jp: "Doitsu (ドイツ)", q_en: "Germany / Almanya", ex: "Doitsu-go o hanashimasu. (I speak German.)" },
+        { q_jp: "Itaria (イタリア)", q_en: "Italy / İtalya", ex: "Itaria ryouri ga suki desu. (I like Italian food.)" },
+        { q_jp: "Indo (インド)", q_en: "India / Hindistan", ex: "Indo wa hiroi desu. (India is wide/spacious.)" },
+        { q_jp: "Ejiputo (エジプト)", q_en: "Egypt / Mısır", ex: "Ejiputo ni pira-middo ga arimasu. (There are pyramids in Egypt.)" },
+        { q_jp: "Supein (スペイン)", q_en: "Spain / İspanya", ex: "Supein kara kimashita. (I came from Spain.)" },
+        { q_jp: "Furansu (フランス)", q_en: "France / Fransa", ex: "Pari wa Furansu no machi desu. (Paris is a city in France.)" },
+        { q_jp: "Firipin (フィリピン)", q_en: "Philippines / Filipinler", ex: "Firipin wa atsui desu. (The Philippines is hot.)" },
+        { q_jp: "Burajiru (ブラジル)", q_en: "Brazil / Brezilya", ex: "Burajiru no koohii desu. (It is Brazilian coffee.)" },
+        { q_jp: "Shatsu (シャツ)", q_en: "Shirt / Gömlek", ex: "Shiroi shatsu o kaimasu. (I buy a white shirt.)" },
+        { q_jp: "Beddo (ベッド)", q_en: "Bed / Yatak", ex: "Atarashii beddo desu. (It is a new bed.)" },
+        { q_jp: "Teeburu (テーブル)", q_en: "Table / Masa", ex: "Teeburu no ue ni arimasu. (It is on the table.)" },
+        { q_jp: "Eakon (エアコン)", q_en: "Air Conditioner / Klima", ex: "Eakon o tsukemasu. (I turn on the AC.)" },
+        { q_jp: "Kamera (カメラ)", q_en: "Camera / Fotoğraf makinesi", ex: "Kamera de torimasu. (I take [a photo] with a camera.)" },
+        { q_jp: "Sofa (ソファ)", q_en: "Sofa / Koltuk", ex: "Sofa de yasumimasu. (I rest on the sofa.)" },
+        { q_jp: "Piano (ピアノ)", q_en: "Piano / Piyano", ex: "Piano o hikimasu. (I play the piano.)" },
+        { q_jp: "Toire (トイレ)", q_en: "Toilet / Tuvalet", ex: "Toire wa doko desu ka? (Where is the toilet?)" },
+        { q_jp: "Juusu (ジュース)", q_en: "Juice / Meyve suyu", ex: "Juusu o nomimasu. (I drink juice.)" },
+        { q_jp: "Koohii (コーヒー)", q_en: "Coffee / Kahve", ex: "Koohii wa nigai desu. (Coffee is bitter.)" },
+        { q_jp: "Kyooshitsu (きょうしつ)", q_en: "Classroom / Sınıf", ex: "Kyooshitsu ni hairimasu. (I enter the classroom.)" },
+        { q_jp: "Sensee (せんせい)", q_en: "Teacher / Öğretmen", ex: "Sensee wa yasashii desu. (The teacher is kind.)" },
+        { q_jp: "Okuremasu (おくれます)", q_en: "To be late / Geç kalmak", ex: "Jugyou ni okuremasu. (I am late for class.)" },
+        { q_jp: "Hajimemasu (はじめます)", q_en: "To start / Başlamak", ex: "Jugyou o hajimemasu. (I start the class.)" },
+        { q_jp: "O-negaishimasu (おねがいします)", q_en: "Please (request) / Rica ediyorum", ex: "Mizu o o-negaishimasu. (Water, please.)" },
+        { q_jp: "Wakarimashita (わかりました)", q_en: "Understood / Anladım", ex: "Hai, wakarimashita. (Yes, I understood.)" }
+    ];
+
+    const chapter3 = [
+        { q_jp: "Jiko-shookai (じこしょうかい)", q_en: "Self-introduction / Kendini tanıtma", ex: "Jiko-shookai o shimasu. (I will do a self-introduction.)" },
+        { q_jp: "O-shigoto (おしごと)", q_en: "Job / İş, meslek", ex: "O-shigoto wa nan desu ka? (What is your job?)" },
+        { q_jp: "Sensee (せんせい)", q_en: "Teacher / Öğretmen", ex: "Sensee wa yasashii desu. (The teacher is kind.)" },
+        { q_jp: "Kyooshi (きょうし)", q_en: "Teacher (humble) / Öğretmen", ex: "Watashi wa kyooshi desu. (I am a teacher.)" },
+        { q_jp: "Gakusee (がくせい)", q_en: "Student / Öğrenci", ex: "Watashi wa gakusee desu. (I am a student.)" },
+        { q_jp: "Kaishain (かいしゃいん)", q_en: "Company Employee / Şirket çalışanı", ex: "Kaishain ni narimasu. (I will become a company employee.)" },
+        { q_jp: "Koomuin (こうむいん)", q_en: "Civil Servant / Devlet memuru", ex: "Chichi wa koomuin desu. (My father is a civil servant.)" },
+        { q_jp: "Enjinia (エンジニア)", q_en: "Engineer / Mühendis", ex: "Watashi wa enjinia desu. (I am an engineer.)" },
+        { q_jp: "Shufu (しゅふ)", q_en: "Housewife / Ev hanımı", ex: "Haha wa shufu desu. (My mother is a housewife.)" },
+        { q_jp: "Nanigo (なにご)", q_en: "What language? / Hangi dil?", ex: "Nanigo o hanashimasu ka? (What language do you speak?)" },
+        { q_jp: "Eego (えいご)", q_en: "English / İngilizce", ex: "Eego ga wakarimasu. (I understand English.)" },
+        { q_jp: "Kankokugo (かんこくご)", q_en: "Korean Language / Korece", ex: "Kankokugo wa muzukashii desu. (Korean is difficult.)" },
+        { q_jp: "Chuugokugo (ちゅうごくご)", q_en: "Chinese Language / Çince", ex: "Chuugokugo o hanashimasu. (I speak Chinese.)" },
+        { q_jp: "Nihonjin (にほんじん)", q_en: "Japanese person / Japon", ex: "Ano hito wa nihonjin desu. (That person is Japanese.)" },
+        { q_jp: "Dekimasu (できます)", q_en: "Can do / Yapabiliyorum", ex: "Sukoshi nihongo ga dekimasu. (I can speak a little Japanese.)" },
+        { q_jp: "Okuni wa? (おくには？)", q_en: "Where is your country? / Ülkeniz?", ex: "Okuni wa dochira desu ka? (Where are you from?)" },
+        { q_jp: "Doozo yoroshiku (どうぞ よろしく)", q_en: "Nice to meet you / Memnun oldum", ex: "Tanaka desu. Doozo yoroshiku. (I am Tanaka. Pleased to meet you.)" },
+        { q_jp: "Hajimemashite (はじめまして)", q_en: "How do you do? / Tanıştığımıza memnun oldum", ex: "Hajimemashite. Watashi wa Ali desu. (Nice to meet you. I am Ali.)" },
+        { q_jp: "Meeshi (めいし)", q_en: "Business card / Kartvizit", ex: "Meeshi o doozo. (Here is my business card.)" },
+        { q_jp: "Benkyoo-chuu (べんきょうちゅう)", q_en: "Currently studying / Öğreniyorum", ex: "Ima, nihongo o benkyoo-chuu desu. (I am studying Japanese right now.)" }
+    ];
+
+    const chapter4 = [
+        { q_jp: "Haha (はは)", q_en: "My Mother / Anne", ex: "Haha wa 50-sai desu. (My mother is 50 years old.)" },
+        { q_jp: "Okaasan (おかあさん)", q_en: "Mother (Polite) / Anne", ex: "Okaasan wa doko desu ka? (Where is your mother?)" },
+        { q_jp: "Chichi (ちち)", q_en: "My Father / Baba", ex: "Chichi wa isogashii desu. (My father is busy.)" },
+        { q_jp: "Otoosan (おとうさん)", q_en: "Father (Polite) / Baba", ex: "Otoosan wa sugoi desu. (Your father is amazing.)" },
+        { q_jp: "Kodomo (こども)", q_en: "Child / Çocuk", ex: "Kodomo ga suki desu. (I like children.)" },
+        { q_jp: "Goshujin (ごしゅじん)", q_en: "Husband (Polite) / Kocanız", ex: "Goshujin wa nan-sai desu ka? (How old is your husband?)" },
+        { q_jp: "Okusan (おくさん)", q_en: "Wife (Polite) / Hanımınız", ex: "Okusan wa kirei desu. (Your wife is beautiful.)" },
+        { q_jp: "Watashitachi (わたしたち)", q_en: "We / Biz", ex: "Watashitachi wa tomodachi desu. (We are friends.)" },
+        { q_jp: "Nannin (なんにん)", q_en: "How many people? / Kaç kişi?", ex: "Kazoku wa nannin desu ka? (How many people in your family?)" },
+        { q_jp: "Hitori (ひとり)", q_en: "One person / Bir kişi", ex: "Hitori de ikimasu. (I will go alone.)" },
+        { q_jp: "Futari (ふたり)", q_en: "Two people / İki kişi", ex: "Futari de tabemasu. (Two people eat together.)" },
+        { q_jp: "Sannin (さんにん)", q_en: "Three people / Üç kişi", ex: "Sannin de asobimasu. (Three of us will play.)" },
+        { q_jp: "Yoninc (よにん)", q_en: "Four people / Dört kişi", ex: "Kazoku wa yonin desu. (There are four in my family.)" },
+        { q_jp: "Nansai (なんさい)", q_en: "How old? / Kaç yaşında?", ex: "Imouto-san wa nansai desu ka? (How old is your sister?)" },
+        { q_jp: "Sunde imasu (すんでいます)", q_en: "Live in / Yaşıyorum", ex: "Oosaka ni sunde imasu. (I live in Osaka.)" },
+        { q_jp: "Kawa-ii (かわいい)", q_en: "Cute / Sevimli", ex: "Kono inu wa kawa-ii desu. (This dog is cute.)" },
+        { q_jp: "Kiree (きれい)", q_en: "Beautiful / Güzel", ex: "Kiree na hana desu. (It is a beautiful flower.)" },
+        { q_jp: "O-ikutsu desu ka (おいくつですか)", q_en: "How old are you? / Kaç yaşındasınız?", ex: "O-na-mae wa? O-ikutsu desu ka? (Your name? How old are you?)" }
+    ];
+
+    const chapter5 = [
+        { q_jp: "Gohan (ごはん)", q_en: "Meal / Rice / Yemek", ex: "Gohan o tabemashou. (Let's eat a meal.)" },
+        { q_jp: "Asagohan (あさごはん)", q_en: "Breakfast / Kahvaltı", ex: "Asagohan o tabemasu. (I eat breakfast.)" },
+        { q_jp: "Tabemono (たべもの)", q_en: "Food / Yiyecek", ex: "Tabemono o kaimasu. (I buy food.)" },
+        { q_jp: "Nomimono (のみもの)", q_en: "Drink / İçecek", ex: "Nomimono wa nan ga ii desu ka? (What would you like to drink?)" },
+        { q_jp: "Mizu (みず)", q_en: "Water / Su", ex: "Mizu o kudasai. (Water, please.)" },
+        { q_jp: "Gyuunyuu (ぎゅうにゅう)", q_en: "Milk / Süt", ex: "Gyuunyuu o nomimasu. (I drink milk.)" },
+        { q_jp: "Biiru (ビール)", q_en: "Beer / Bira", ex: "Biiru ga suki desu. (I like beer.)" },
+        { q_jp: "Misoshiru (みそしる)", q_en: "Miso Soup / Miso çorbası", ex: "Misoshiru wa oishii desu. (Miso soup is delicious.)" },
+        { q_jp: "Suki (すき)", q_en: "To like / Sevmek", ex: "Sakana ga suki desu. (I like fish.)" },
+        { q_jp: "Amari (あまり)", q_en: "Not much / Pek... değil", ex: "Amari niku o tabemasen. (I don't eat meat much.)" },
+        { q_jp: "Itsumo (いつも)", q_en: "Always / Her zaman", ex: "Itsumo koohii o nomimasu. (I always drink coffee.)" },
+        { q_jp: "Yoku (よく)", q_en: "Often / Sık sık", ex: "Yoku raamen o tabemasu. (I often eat ramen.)" },
+        { q_jp: "Itadakimasu (いただきます)", q_en: "Let's eat / Afiyet olsun", ex: "Tabemashou! Itadakimasu!" },
+        { q_jp: "Gochisoosama (ごちそうさま)", q_en: "Thanks for the meal / Elinize sağlık", ex: "Oishikatta desu. Gochisoosama." }
+    ];
+
+    const chapter6 = [
+        { q_jp: "Ryoori (りょうり)", q_en: "Cuisine / Cooking / Yemek", ex: "Nihon ryoori o tabemasu. (I eat Japanese cuisine.)" },
+        { q_jp: "Sushi (すし)", q_en: "Sushi", ex: "Sushi o hitotsu kudasai. (One sushi, please.)" },
+        { q_jp: "Raamen (ラーメン)", q_en: "Ramen", ex: "Kono raamen wa takai desu. (This ramen is expensive.)" },
+        { q_jp: "Hirugohan (ひるごはん)", q_en: "Lunch / Öğle yemeği", ex: "Hirugohan o tabemashou. (Let's eat lunch.)" },
+        { q_jp: "Mise (みせ)", q_en: "Shop / Dükkan", ex: "Mise ni ikimasu. (I'm going to the shop.)" },
+        { q_jp: "Okane (おかね)", q_en: "Money / Para", ex: "Okane ga arimasu. (I have money.)" },
+        { q_jp: "Oishii (おいしい)", q_en: "Delicious / Lezzetli", ex: "Totemo oishii desu. (It's very delicious.)" },
+        { q_jp: "Takai (たかい)", q_en: "Expensive / Pahalı", ex: "Kore wa chotto takai desu. (This is a bit expensive.)" },
+        { q_jp: "Yasui (やすい)", q_en: "Cheap / Ucuz", ex: "Kono mise wa yasui desu. (This shop is cheap.)" },
+        { q_jp: "Hitotsu (ひとつ)", q_en: "One object / Bir tane", ex: "Hitotsu kudasai. (One, please.)" },
+        { q_jp: "Futatsu (ふたつ)", q_en: "Two objects / İki tane", ex: "Futatsu arimasu. (There are two.)" },
+        { q_jp: "Irasshaimase (いらっしゃいませ)", q_en: "Welcome / Hoşgeldiniz", ex: "Irasshaimase! Nan-nin desu ka? (Welcome! How many people?)" },
+        { q_jp: "Kudasai (ください)", q_en: "Please give me / Verir misiniz", ex: "Koohii o kudasai. (Coffee, please.)" },
+        { q_jp: "Tabemashoo (たべましょう)", q_en: "Let's eat / Yiyelim", ex: "Jaa, tabemashoo. (Well then, let's eat.)" }
+    ];
+
+    const chapter7 = [
+        { q_jp: "Apaato (アパート)", q_en: "Apartment / Apartman", ex: "Apaato ni sunde imasu. (I live in an apartment.)" },
+        { q_jp: "Manshon (マンション)", q_en: "Condo / Apartman", ex: "Atarashii manshon desu. (It is a new condo.)" },
+        { q_jp: "Ikkodate (いっこだて)", q_en: "Detached House / Müstakil ev", ex: "Ikkodate ga hoshii desu. (I want a detached house.)" },
+        { q_jp: "Kooen (こうえん)", q_en: "Park / Park", ex: "Kooen de asobimasu. (I play in the park.)" },
+        { q_jp: "Depaato (デパート)", q_en: "Department Store / Büyük mağaza", ex: "Depaato de kaimono o shimasu. (I shop at the department store.)" },
+        { q_jp: "Heya (へや)", q_en: "Room / Oda", ex: "Heya wa hiroi desu. (The room is spacious.)" },
+        { q_jp: "Petto (ペット)", q_en: "Pet / Evcil hayvan", ex: "Petto ga imasu ka? (Do you have a pet?)" },
+        { q_jp: "Chikaku (ちかく)", q_en: "Nearby / Yakın, civar", ex: "Eki no chikaku ni mise ga arimasu. (There is a shop near the station.)" },
+        { q_jp: "Yasumi (やすみ)", q_en: "Holiday / Rest / Tatil", ex: "Ashita wa yasumi desu. (Tomorrow is a holiday.)" },
+        { q_jp: "Akarui (あかるい)", q_en: "Bright / Aydınlık", ex: "Kono heya wa akarui desu ne. (This room is bright, isn't it?)" },
+        { q_jp: "Atarashii (あたらしい)", q_en: "New / Yeni", ex: "Atarashii kuruma o kaimashita. (I bought a new car.)" },
+        { q_jp: "Ookii (おおきい)", q_en: "Big / Büyük", ex: "Ookii terebi ga arimasu. (There is a big TV.)" },
+        { q_jp: "Kurai (くらい)", q_en: "Dark / Karanlık", ex: "Soto wa kurai desu. (It is dark outside.)" },
+        { q_jp: "Semai (せまい)", q_en: "Narrow / Dar", ex: "Heya wa chotto semai desu. (The room is a bit narrow.)" },
+        { q_jp: "Hiroi (ひろい)", q_en: "Wide / Spacious / Geniş", ex: "Uchi wa hiroi desu. (The house is spacious.)" },
+        { q_jp: "Furui (ふるい)", q_en: "Old / Eski", ex: "Furui hon o yomimasu. (I read an old book.)" },
+        { q_jp: "Ikutsu (いくつ)", q_en: "How many? / Kaç tane?", ex: "Ringo wa ikutsu arimasu ka? (How many apples are there?)" },
+        { q_jp: "Mittsu (みっつ)", q_en: "Three (objects) / Üç tane", ex: "Mittsu kudasai. (Three, please.)" },
+        { q_jp: "Asobi ni kite kudasai (あそびに きてください)", q_en: "Please come over / Oturmaya gelin", ex: "Itsumo hiroi heya desu ne. Asobi ni kite kudasai." }
+    ];
+
+    const chapter8 = [
+        { q_jp: "Daidokoro (だいどころ)", q_en: "Kitchen / Mutfak", ex: "Daidokoro de tsukurimasu. (I cook in the kitchen.)" },
+        { q_jp: "Ofuro (おふろ)", q_en: "Bath / Küvet, banyo", ex: "Ofuro ni hairimasu. (I take a bath.)" },
+        { q_jp: "Genkan (げんかん)", q_en: "Entrance / Giriş", ex: "Genkan de kutsu o nugimasu. (Take off shoes at the entrance.)" },
+        { q_jp: "Niwa (にわ)", q_en: "Garden / Bahçe", ex: "Niwa ni hana ga arimasu. (There are flowers in the garden.)" },
+        { q_jp: "Tokei (とけい)", q_en: "Clock / Watch / Saat", ex: "Tokei wa hako no naka desu. (The watch is inside the box.)" },
+        { q_jp: "Shashin (しゃしん)", q_en: "Photo / Fotoğraf", ex: "Kazoku no shashin desu. (It is a family photo.)" },
+        { q_jp: "Ningyoo (にんぎょう)", q_en: "Doll / Oyuncak bebek", ex: "Ningyoo ga tana ni arimasu. (The doll is on the shelf.)" },
+        { q_jp: "Tana (たな)", q_en: "Shelf / Raf", ex: "Tana no ue ni arimasu. (It's on top of the shelf.)" },
+        { q_jp: "Kappu (カップ)", q_en: "Cup / Bardak, fincan", ex: "Kappu wa doko desu ka? (Where is the cup?)" },
+        { q_jp: "Ue (うえ)", q_en: "Up / Above / Üst", ex: "Tsukue no ue ni arimasu. (It's on top of the desk.)" },
+        { q_jp: "Shita (した)", q_en: "Down / Below / Alt", ex: "Isu no shita ni neko ga imasu. (A cat is under the chair.)" },
+        { q_jp: "Naka (なか)", q_en: "Inside / İç", ex: "Kaban no naka ni arimasu. (It's inside the bag.)" },
+        { q_jp: "Yoko (よこ)", q_en: "Next to / Side / Yan", ex: "Terebi no yoko ni arimasu. (It's next to the TV.)" },
+        { q_jp: "Ojamashimasu (おじゃまします)", q_en: "Excuse me for disturbing / Rahatsız ediyorum", ex: "Ojamashimasu. Doozo agatte kudasai." },
+        { q_jp: "Gomen kudasai (ごめんください)", q_en: "Is anyone home? / Kimse yok mu?", ex: "Gomen kudasai! Dareka imasu ka?" },
+        { q_jp: "Doozo agatte kudasai (どうぞ あがって ください)", q_en: "Please come in / İçeriye buyurun", ex: "Kirei na heya desu ne. Doozo agatte kudasai." }
+    ];
+
+    const chapter9 = [
+        { q_jp: "Uchi (うち)", q_en: "Home / Ev", ex: "Uchi ni kaerimasu. (I'm going home.)" },
+        { q_jp: "Kaisha (かいしゃ)", q_en: "Company / Şirket", ex: "Kaisha ni ikimasu. (I go to the company.)" },
+        { q_jp: "Gakkoo (がっこう)", q_en: "School / Okul", ex: "Gakkoo de benkyoo-shimasu. (I study at school.)" },
+        { q_jp: "Shigoto (しごと)", q_en: "Work / İş", ex: "Kyou wa shigoto ga arimasu. (I have work today.)" },
+        { q_jp: "Seekatsu (せいかつ)", q_en: "Life / Hayat", ex: "Nihon no seekatsu wa tanoshii desu. (Life in Japan is fun.)" },
+        { q_jp: "Mainichi (まいにち)", q_en: "Every day / Her gün", ex: "Mainichi nihongo o yomimasu. (I read Japanese every day.)" },
+        { q_jp: "Nan-ji (なんじ)", q_en: "What time? / Saat kaç?", ex: "Ima nan-ji desu ka? (What time is it now?)" },
+        { q_jp: "Abimasu (あびます)", q_en: "To shower / Duş almak", ex: "Shawaa o abimasu. (I take a shower.)" },
+        { q_jp: "Okimasu (おきます)", q_en: "To wake up / Uyanmak", ex: "Asa rokuji ni okimasu. (I wake up at 6 AM.)" },
+        { q_jp: "Kaerimasu (かえります)", q_en: "To return / Dönmek", ex: "Uchi ni kaerimashou. (Let's return home.)" },
+        { q_jp: "Nemasu (ねます)", q_en: "To sleep / Uyumak", ex: "Yoru juuji ni nemasu. (I sleep at 10 PM.)" },
+        { q_jp: "Sanpo-shimasu (さんぽします)", q_en: "To take a walk / Yürüyüş yapmak", ex: "Kooen o sanpo-shimasu. (I take a walk in the park.)" },
+        { q_jp: "Benkyoo-shimasu (べんきょうします)", q_en: "To study / Ders çalışmak", ex: "Mainichi benkyoo-shimasu. (I study every day.)" },
+        { q_jp: "Isogashii (いそがしい)", q_en: "Busy / Meşgul", ex: "Kyou wa totemo isogashii desu. (I am very busy today.)" },
+        { q_jp: "Goro (ごろ)", q_en: "Around (time) / Civarında", ex: "Hachi-ji goro ikimasu. (I'll go around 8:00.)" },
+        { q_jp: "Han (はん)", q_en: "Half past / Buçuk", ex: "Kuji-han ni nemasu. (I sleep at 9:30.)" },
+        { q_jp: "Fun/Pun (ふん／ぷん)", q_en: "Minutes / Dakika", ex: "Go-fun machimasu. (I will wait for five minutes.)" }
+    ];
+
+    const chapter10 = [
+        { q_jp: "Kinoo (きのう)", q_en: "Yesterday / Dün", ex: "Kinoo wa nichiyoobi deshita. (Yesterday was Sunday.)" },
+        { q_jp: "Ashita (あした)", q_en: "Tomorrow / Yarın", ex: "Ashita wa nanyoo-bi desu ka? (What day is it tomorrow?)" },
+        { q_jp: "Getsuyoobi (げつようび)", q_en: "Monday / Pazartesi", ex: "Getsuyoobi ni kaisha ni ikimasu. (I go to the company on Monday.)" },
+        { q_jp: "Kayoobi (かようび)", q_en: "Tuesday / Salı", ex: "Kayoobi wa yasumi desu. (Tuesday is a holiday.)" },
+        { q_jp: "Suiyoobi (すいようび)", q_en: "Wednesday / Çarşamba", ex: "Suiyoobi ni tenisu o shimasu. (I play tennis on Wednesday.)" },
+        { q_jp: "Mokuyoobi (もくようび)", q_en: "Thursday / Perşembe", ex: "Mokuyoobi ni kaimono o shimasu. (I go shopping on Thursday.)" },
+        { q_jp: "Kin'yoobi (きんようび)", q_en: "Friday / Cuma", ex: "Kin'yoobi no yoru ni eiga o mimasu. (I watch a movie on Friday night.)" },
+        { q_jp: "Doyoobi (どようび)", q_en: "Saturday / Cumartesi", ex: "Doyoobi wa kooen ni ikimasu. (I go to the park on Saturday.)" },
+        { q_jp: "Nichiyoobi (にちようび)", q_en: "Sunday / Pazar", ex: "Nichiyoobi wa uchi de nemasu. (I sleep at home on Sunday.)" },
+        { q_jp: "Senshuu (せんしゅう)", q_en: "Last week / Geçen hafta", ex: "Senshuu, byooin ni ikimashita. (Last week, I went to the hospital.)" },
+        { q_jp: "Konshuu (こんしゅう)", q_en: "This week / Bu hafta", ex: "Konshuu wa isogashii desu. (I am busy this week.)" },
+        { q_jp: "Raishuu (らいしゅう)", q_en: "Next week / Gelecek hafta", ex: "Raishuu, konsaato ga arimasu. (There is a concert next week.)" },
+        { q_jp: "Byooin (びょういん)", q_en: "Hospital / Hastane", ex: "Byooin wa doko desu ka? (Where is the hospital?)" },
+        { q_jp: "Bijutsukan (びじゅつかん)", q_en: "Art Museum / Sanat müzesi", ex: "Bijutsukan de shashin o mimasu. (I look at photos at the art museum.)" },
+        { q_jp: "Zangyoo (ざんぎょう)", q_en: "Overtime / Mesai", ex: "Kyou wa zangyoo ga arimasu. (I have overtime today.)" },
+        { q_jp: "Kimasu (きます)", q_en: "To come / Gelmek", ex: "Tomodachi ga uchi ni kimasu. (A friend is coming to my house.)" },
+        { q_jp: "Daijoobu (だいじょうぶ)", q_en: "OK / All right / Sorun yok", ex: "A: Daijoobu desu ka? B: Hai, daijoobu desu." },
+        { q_jp: "Dame (だめ)", q_en: "No good / Impossible / Olmaz", ex: "Getsuyoobi wa chotto dame desu. (Monday is a bit bad/impossible.)" },
+        { q_jp: "Itsu ga ii desu ka? (いつが いいですか)", q_en: "When is good? / Ne zaman iyi?", ex: "Shokuji wa itsu ga ii desu ka? (When is good for the meal?)" },
+        { q_jp: "Omedetoo (おめでとう)", q_en: "Congratulations / Tebrikler", ex: "Tanjoobi omedetoo! (Happy Birthday!)" },
+        { q_jp: "Kanpai (かんぱい)", q_en: "Cheers / Şerefe", ex: "Biiru de kanpai! (Cheers with beer!)" },
+        { q_jp: "Nan-jikan (なんじかん)", q_en: "How many hours? / Kaç saat?", ex: "Nan-jikan benkyoo-shimasu ka? (How many hours do you study?)" }
+    ];
+
+    const chapter11 = [
+        { q_jp: "Shumi (しゅみ)", q_en: "Hobby / Hobi", ex: "Shumi wa nan desu ka? (What is your hobby?)" },
+        { q_jp: "E (え)", q_en: "Picture / Painting / Resim", ex: "E o kakimasu. (I draw a picture.)" },
+        { q_jp: "Gaikokugo (がいこくご)", q_en: "Foreign Language / Yabancı dil", ex: "Gaikokugo o benkyoo-shimasu. (I study a foreign language.)" },
+        { q_jp: "Gitaa (ギター)", q_en: "Guitar / Gitar", ex: "Gitaa o hikimasu. (I play the guitar.)" },
+        { q_jp: "Dansu (ダンス)", q_en: "Dance / Dans", ex: "Dansu o naraimasu. (I learn dancing.)" },
+        { q_jp: "Uta (うた)", q_en: "Song / Şarkı", ex: "Uta o utaimasu. (I sing a song.)" },
+        { q_jp: "Eiga (えいが)", q_en: "Movie / Sinema, Film", ex: "Eiga o mimasu. (I watch movies.)" },
+        { q_jp: "Anime (アニメ)", q_en: "Anime / Çizgi film", ex: "Anime ga daisuki desu. (I love anime.)" },
+        { q_jp: "Horaa (ホラー)", q_en: "Horror / Korku", ex: "Horaa eiga wa kowai desu. (Horror movies are scary.)" },
+        { q_jp: "Komedhi (コメディ)", q_en: "Comedy / Komedi", ex: "Komedhi eiga wa omoshiroi desu. (Comedy movies are interesting.)" },
+        { q_jp: "Supootsus (スポーツ)", q_en: "Sports / Spor", ex: "Supootsus o shimasu. (I play sports.)" },
+        { q_jp: "Yakyuu (やきゅう)", q_en: "Baseball / Beyzbol", ex: "Yakyuu o mimasu. (I watch baseball.)" },
+        { q_jp: "Sakkaa (サッカー)", q_en: "Soccer / Futbol", ex: "Sakkaa ga daisuki desu. (I love soccer.)" },
+        { q_jp: "Sumoo (すもう)", q_en: "Sumo Wrestling / Sumo güreşi", ex: "Sumo wa yuumei desu. (Sumo is famous.)" },
+        { q_jp: "Juudoo (じゅうどう)", q_en: "Judo", ex: "Juudoo o naraimasu. (I learn Judo.)" },
+        { q_jp: "Dokusho (どくしょ)", q_en: "Reading / Kitap okuma", ex: "Shumi wa dokusho desu. (My hobby is reading.)" },
+        { q_jp: "Shoosetsu (しょうせつ)", q_en: "Novel / Roman", ex: "Shoosetsu o yomimasu. (I read novels.)" },
+        { q_jp: "Manga (マンガ)", q_en: "Manga", ex: "Manga ga takusan arimasu. (There are many mangas.)" },
+        { q_jp: "Ongaku (おんがく)", q_en: "Music / Müzik", ex: "Ongaku o kikimasu. (I listen to music.)" },
+        { q_jp: "Kurashikku (クラシック)", q_en: "Classical Music / Klasik müzik", ex: "Kurashikku o yoku kikimasu. (I often listen to classical music.)" },
+        { q_jp: "Soto (そら)", q_en: "Outside / Dışarı", ex: "Soto de asobimasu. (I play outside.)" },
+        { q_jp: "Iimasu (いいます)", q_en: "To say / Söylemek", ex: "Arigatoo to iimasu. (I say thank you.)" },
+        { q_jp: "Hanashimasu (はなします)", q_en: "To speak / Konuşmak", ex: "Nihongo o hanashimasu. (I speak Japanese.)" },
+        { q_jp: "Daisuki (だいすき)", q_en: "Love / Çok sevmek", ex: "Ryouri ga daisuki desu. (I love cooking.)" },
+        { q_jp: "Zenzen (ぜんぜん)", q_en: "Not at all / Hiç", ex: "Zenzen wakarimasen. (I don't understand at all.)" },
+        { q_jp: "Yukkuri-shimasu (ゆっくりします)", q_en: "To relax / Dinlenmek", ex: "Uchi de yukkuri-shimasu. (I relax at home.)" },
+        { q_jp: "Ikebana (いけばな)", q_en: "Flower Arranging / İkebana", ex: "Ikebana o shite imasu. (I am doing Ikebana.)" },
+        { q_jp: "Origami (おりがみ)", q_en: "Paper Folding / Origami", ex: "Origami wa tanoshii desu. (Origami is fun.)" },
+        { q_jp: "Donna (どんな)", q_en: "What kind of? / Nasıl?", ex: "Donna eiga ga suki desu ka? (What kind of movies do you like?)" }
+    ];
+
+    const chapter12 = [
+        { q_jp: "Matsuri (まつり)", q_en: "Festival / Matsuri / Festival", ex: "Matsuri ni ikimashoo. (Let's go to the festival.)" },
+        { q_jp: "Ibento (イベント)", q_en: "Event / Etkinlik", ex: "Kyo wa ibento ga arimasu. (There is an event today.)" },
+        { q_jp: "Sumoo (すもう)", q_en: "Sumo Wrestling / Sumo", ex: "Sumoo wa omoshiroi desu. (Sumo is interesting.)" },
+        { q_jp: "Taiko (たいこ)", q_en: "Drum / Davul", ex: "Taiko o tatakimasu. (I play the drum.)" },
+        { q_jp: "Hanabi (はなび)", q_en: "Fireworks / Havai fişek", ex: "Hanabi o mimasu. (I watch fireworks.)" },
+        { q_jp: "Karendaa (カレンダー)", q_en: "Calendar / Takvim", ex: "Karendaa o kaimasu. (I buy a calendar.)" },
+        { q_jp: "Kimono (きもの)", q_en: "Kimono", ex: "Kiree na kimono desu ne. (It is a beautiful kimono, isn't it?)" },
+        { q_jp: "Muryoo (むりょう)", q_en: "Free of charge / Ücretsiz", ex: "Kono chiketto wa muryoo desu. (This ticket is free.)" },
+        { q_jp: "Tabun (たぶん)", q_en: "Maybe / Belki", ex: "Tabun ashita wa yasumi desu. (Maybe tomorrow is a holiday.)" },
+        { q_jp: "En (えん)", q_en: "Yen / Yen", ex: "Kore wa go-sen en desu. (This is 5,000 yen.)" },
+        { q_jp: "Ii desu ne (いいですね)", q_en: "That's good / İyi değil mi", ex: "A: Ikimashoo! B: Ii desu ne!" },
+        { q_jp: "Ikimashoo (いきましょう)", q_en: "Let's go / Gidelim", ex: "Issho ni ikimashoo. (Let's go together.)" },
+        { q_jp: "Zannen desu (ざんねんです)", q_en: "That's too bad / Ne yazık ki", ex: "Zannen desu ga, ikemasen. (It's too bad, but I can't go.)" },
+        { q_jp: "Tanoshimi desu (たのしみです)", q_en: "Looking forward to it / Merakla bekliyorum", ex: "Matsuuri ga tanoshimi desu. (I am looking forward to the festival.)" },
+        { q_jp: "Mochiron (もちろん)", q_en: "Of course / Tabiki", ex: "Mochiron, daijoobu desu. (Of course, it's fine.)" },
+        { q_jp: "Shiai (しあい)", q_en: "Match / Game / Maç", ex: "Sakkaa no shiai o mimasu. (I watch a soccer match.)" },
+        { q_jp: "Chiketto (チケット)", q_en: "Ticket / Bilet", ex: "Chiketto o kudasai. (Please give me a ticket.)" },
+        { q_jp: "Tsuitachi (ついたち)", q_en: "1st of the month / Ayın biri", ex: "Tsuitachi wa getsuyoobi desu. (The 1st is Monday.)" },
+        { q_jp: "Futsuka (ふつか)", q_en: "2nd / 2 days / Ayın ikisi", ex: "Futsuka yasumimasu. (I will rest for two days.)" },
+        { q_jp: "Mikka (みっか)", q_en: "3rd / 3 days / Ayın üçü", ex: "Mikka ni kimasu. (I will come on the 3rd.)" },
+        { q_jp: "Yokka (よっか)", q_en: "4th / 4 days / Ayın dördü", ex: "Yokka ni shimasu. (I'll do it on the 4th.)" },
+        { q_jp: "Itsuka (いつか)", q_en: "5th / 5 days / Ayın beşi", ex: "Itsuka ni aimashoo. (Let's meet on the 5th.)" },
+        { q_jp: "Muika (むいか)", q_en: "6th / 6 days / Ayın altısı", ex: "Muika ni ikimasu. (I'll go on the 6th.)" },
+        { q_jp: "Nanoka (なのか)", q_en: "7th / 7 days / Ayın yedisi", ex: "Nanoka ni kaerimasu. (I'll return on the 7th.)" },
+        { q_jp: "Yooka (ようか)", q_en: "8th / 8 days / Ayın sekizi", ex: "Yooka ni shimasu. (I'll do it on the 8th.)" },
+        { q_jp: "Kokonoka (ここのか)", q_en: "9th / 9 days / Ayın dokuzu", ex: "Kokonoka ni mimasu. (I'll see it on the 9th.)" },
+        { q_jp: "Tooka (とおか)", q_en: "10th / 10 days / Ayın onu", ex: "Tooka ni aimashoo. (Let's meet on the 10th.)" },
+        { q_jp: "Hatsuka (はつか)", q_en: "20th / 20 days / Ayın yirmisi", ex: "Hatsuka ni kimasu. (I will come on the 20th.)" },
+        { q_jp: "Sengetsu (せんげつ)", q_en: "Last month / Geçen ay", ex: "Sengetsu, Nihon ni ikimashita. (Last month, I went to Japan.)" },
+        { q_jp: "Raigetsu (らいげつ)", q_en: "Next month / Gelecek ay", ex: "Raigetsu wa isogashii desu. (Next month is busy.)" },
+        { q_jp: "Kyonen (きょねん)", q_en: "Last year / Geçen yıl", ex: "Kyonen wa tanoshikatta desu. (Last year was fun.)" },
+        { q_jp: "Kotoshi (ことし)", q_en: "This year / Bu yıl", ex: "Kotoshi wa nihongo o benkyoo-shimasu. (I will study Japanese this year.)" },
+        { q_jp: "Iroiro (いろいろ)", q_en: "Various / Çeşit çeşit", ex: "Iroiro na tabemono ga arimasu. (There are various foods.)" },
+        { q_jp: "O-genki desu ka (おげんきですか)", q_en: "How are you? / Nasılsın?", ex: "Sensee, o-genki desu ka? (Teacher, how are you?)" }
+    ];
+
+    const chapter13 = [
+        { q_jp: "Norimono (のりもの)", q_en: "Vehicle / Transportation / Araç", ex: "Dono norimono ga suki desu ka? (Which vehicle do you like?)" },
+        { q_jp: "Basu (バス)", q_en: "Bus / Otobüs", ex: "Basu ni norimasu. (I get on the bus.)" },
+        { q_jp: "Chikatetsu (ちかてつ)", q_en: "Subway / Metro", ex: "Chikatetsu wa benri desu. (The subway is convenient.)" },
+        { q_jp: "Densha (でんしゃ)", q_en: "Train / Tren", ex: "Densha de ikimasu. (I go by train.)" },
+        { q_jp: "Hikooki (ひこうき)", q_en: "Airplane / Uçak", ex: "Hikooki wa hayai desu. (Airplanes are fast.)" },
+        { q_jp: "Kuruma (くるま)", q_en: "Car / Araba", ex: "Kuruma o unten-shimasu. (I drive a car.)" },
+        { q_jp: "Jitensha (じてんしゃ)", q_en: "Bicycle / Bisiklet", ex: "Jitensha de gakkou ni ikimasu. (I go to school by bicycle.)" },
+        { q_jp: "Kuukoo (くうこう)", q_en: "Airport / Havalimanı", ex: "Kuukoo made kimasu. (I am coming as far as the airport.)" },
+        { q_jp: "Nimotsu (にもつ)", q_en: "Luggage / Baggage / Valiz", ex: "Nimotsu ga takusan arimasu. (There is a lot of luggage.)" },
+        { q_jp: "Kita (きた)", q_en: "North / Kuzey", ex: "Eki no kita-guchi ni imasu. (I am at the north exit of the station.)" },
+        { q_jp: "Minami (みなみ)", q_en: "South / Güney", ex: "Minami ni umi ga arimasu. (There is a sea in the south.)" },
+        { q_jp: "Higashi (ひがし)", q_en: "East / Doğu", ex: "Taiyou wa higashi kara demasu. (The sun rises from the east.)" },
+        { q_jp: "Nishi (にし)", q_en: "West / Batı", ex: "Fuji-san wa nishi ni arimasu. (Mt. Fuji is in the west.)" },
+        { q_jp: "Basho (ばしょ)", q_en: "Place / Yer", ex: "Ii basho desu ne. (It is a nice place, isn't it?)" },
+        { q_jp: "Norimasu (のります)", q_en: "To get on / To ride / Binmek", ex: "Takushii ni norimasu. (I get in a taxi.)" },
+        { q_jp: "Orimasu (おります)", q_en: "To get off / İnmek", ex: "Basu o orimasu. (I get off the bus.)" },
+        { q_jp: "Chikai (ちかい)", q_en: "Near / Yakın", ex: "Uchi wa eki kara chikai desu. (My house is near the station.)" },
+        { q_jp: "Tooi (とおい)", q_en: "Far / Uzak", ex: "Kuukoo wa totemo tooi desu. (The airport is very far.)" },
+        { q_jp: "Benri (べんり)", q_en: "Convenient / Kullanışlı", ex: "Densha wa benri desu. (Trains are convenient.)" },
+        { q_jp: "Raku (らく)", q_en: "Easy / Comfortable / Rahat", ex: "Takushii wa raku desu. (Taxis are comfortable.)" },
+        { q_jp: "Aruite (あるいて)", q_en: "On foot / By walking / Yürüyerek", ex: "Eki made aruite ikimasu. (I go to the station on foot.)" },
+        { q_jp: "Ikura desu ka? (いくらですか)", q_en: "How much is it? / Kaç para?", ex: "Kore wa ikura desu ka? (How much is this?)" },
+        { q_jp: "Doo yatte (どうやって)", q_en: "How? / In what way? / Nasıl?", ex: "Doo yatte ikimasu ka? (How do you go?)" },
+        { q_jp: "Ki o tsukete (きを つけて)", q_en: "Take care / Be careful / Dikkat edin", ex: "Sayoonara! Ki o tsukete!" },
+        { q_jp: "Koko de ii desu (ここで いいです)", q_en: "Here is fine / Burada olur", ex: "Sumimasen, koko de ii desu. (Excuse me, here is fine [to stop].)" }
+    ];
+    
+    const chapter14 = [
+        { q_jp: "Ginkoo (ぎんこう)", q_en: "Bank / Banka", ex: "Ginkoo wa doko desu ka? (Where is the bank?)" },
+        { q_jp: "Jinja (じんじゃ)", q_en: "Shinto Shrine / Shinto Tapınağı", ex: "Jinja de o-neri o shimasu. (I pray at the Shinto shrine.)" },
+        { q_jp: "Otera (おてら)", q_en: "Buddhist Temple / Budist Tapınağı", ex: "Kono otera wa totemo furui desu. (This temple is very old.)" },
+        { q_jp: "Toori (とおり)", q_en: "Street / Road / Yol, sokak", ex: "Kono toori wa nigiyaka desu. (This street is lively.)" },
+        { q_jp: "Hakubutsukan (はくぶつかん)", q_en: "Museum / Müze", ex: "Ashita hakubutsukan ni ikimasu. (I am going to the museum tomorrow.)" },
+        { q_jp: "Biru (ビル)", q_en: "Building / Bina", ex: "Takai biru ga takusan arimasu. (There are many tall buildings.)" },
+        { q_jp: "Mae (まえ)", q_en: "Front / Before / Ön", ex: "Ginkoo no mae ni imasu. (I am in front of the bank.)" },
+        { q_jp: "Ushiro (うしろ)", q_en: "Behind / Back / Arka", ex: "Biru no ushiro ni jinja ga arimasu. (There is a shrine behind the building.)" },
+        { q_jp: "Migi (みぎ)", q_en: "Right / Sağ", ex: "Migi ni magatte kudasai. (Please turn right.)" },
+        { q_jp: "Hidari (ひだり)", q_en: "Left / Sol", ex: "Hidari ni otera ga arimasu. (There is a temple on the left.)" },
+        { q_jp: "Tonari (となり)", q_en: "Next to / Beside / Yan", ex: "Ginkoo no tonari wa kissaten desu. (Next to the bank is a coffee shop.)" },
+        { q_jp: "Takai (たかい)", q_en: "High / Yüksek", ex: "Yama wa takai desu. (The mountain is high.)" },
+        { q_jp: "Hikui (ひくい)", q_en: "Low / Alçak", ex: "Kono tatemono wa hikui desu. (This building is low.)" },
+        { q_jp: "Shizuka (しずかな)", q_en: "Quiet / Sakin, sessiz", ex: "Kono machi wa shizuka desu. (This town is quiet.)" },
+        { q_jp: "Nigiyaka (にぎやかな)", q_en: "Lively / Busy / Kalabalık", ex: "Tookyoo wa nigiyaka na machi desu. (Tokyo is a lively city.)" },
+        { q_jp: "Yuumei (ゆうめいな)", q_en: "Famous / Meşhur", ex: "Fujisan wa yuumei na yama desu. (Mt. Fuji is a famous mountain.)" },
+        { q_jp: "Moshimoshi (もしもし)", q_en: "Hello (on phone) / Alo", ex: "Moshimoshi, Tanaka-san desu ka? (Hello, is this Mr. Tanaka?)" },
+        { q_jp: "Wakarimashita (わかりました)", q_en: "Understood / Anladım", ex: "Hai, wakarimashita. (Yes, I understood.)" },
+        { q_jp: "Heejitsu (へいじつ)", q_en: "Weekday / Haftaiçi", ex: "Heejitsu wa shigoto o shimasu. (I work on weekdays.)" },
+        { q_jp: "Shukujitsu (しゅくじつ)", q_en: "National Holiday / Ulusal tatil", ex: "Ashita wa shukujitsu desu. (Tomorrow is a national holiday.)" },
+        { q_jp: "Teekyuubi (ていきゅうび)", q_en: "Regular Holiday (closed day) / Tatil günü", ex: "Kono mise no teekyuubi wa getsuyoobi desu. (This shop's regular holiday is Monday.)" },
+        { q_jp: "Eegyoo-jikan (えいぎょうじかん)", q_en: "Business hours / Çalışma saati", ex: "Eegyoo-jikan wa nan-ji kara desu ka? (What are the business hours from?)" },
+        { q_jp: "Nenjuu-mukyuu (ねんじゅうむきゅう)", q_en: "Open all year round / Yılın her günü açık", ex: "Kono konbini wa nenjuu-mukyuu desu. (This convenience store is open all year round.)" },
+        { q_jp: "Massugu (まっすぐ)", q_en: "Straight / Düz", ex: "Massugu itte kudasai. (Please go straight.)" },
+        { q_jp: "Itte kudasai (いってください)", q_en: "Please go / Gidin lütfen", ex: "Ginkoo made itte kudasai. (Please go as far as the bank.)" },
+        { q_jp: "Soshite (そして)", q_en: "And / Ve", ex: "Migi ni magarimasu. Soshite, massugu ikimasu. (Turn right. And then, go straight.)" }
+    ];
+
+    const chapter15 = [
+        { q_jp: "Omiyage (おみやげ)", q_en: "Souvenir / Gift / Hediye", ex: "Nihon no omiyage o kaimasu. (I will buy a Japanese souvenir.)" },
+        { q_jp: "Purezento (プレゼント)", q_en: "Present / Gift / Hediye", ex: "Tomodachi ni purezento o agemasu. (I will give a present to my friend.)" },
+        { q_jp: "Booshi (ぼうし)", q_en: "Hat / Şapka", ex: "Atarashii booshi ga hoshii desu. (I want a new hat.)" },
+        { q_jp: "Akusesarii (アクセサリー)", q_en: "Accessory / Aksesuar", ex: "Kirei na akusesarii desu ne. (That's a beautiful accessory, isn't it?)" },
+        { q_jp: "T-shatsu (Tシャツ)", q_en: "T-shirt", ex: "Kono T-shatsu wa ikura desu ka? (How much is this T-shirt?)" },
+        { q_jp: "Denshi-jisho (でんしじしょ)", q_en: "Electronic Dictionary / Elektronik sözlük", ex: "Denshi-jisho de shirabemasu. (I look it up in the electronic dictionary.)" },
+        { q_jp: "Nooto (ノート)", q_en: "Notebook / Defter", ex: "Nooto ni kanji o kakimasu. (I write kanji in the notebook.)" },
+        { q_jp: "Ehagaki (えはがき)", q_en: "Postcard / Kartpostal", ex: "Ehagaki o dashimasu. (I will send a postcard.)" },
+        { q_jp: "Osake (おさけ)", q_en: "Alcohol / Sake / Alkollü içki", ex: "Osake wa amari nomimasen. (I don't drink alcohol much.)" },
+        { q_jp: "Saifu (さいふ)", q_en: "Wallet / Cüzdan", ex: "Saifu o wasuremashita. (I forgot my wallet.)" },
+        { q_jp: "Kasa (かさ)", q_en: "Umbrella / Şemsiye", ex: "Kasa o kashite kudasai. (Please lend me an umbrella.)" },
+        { q_jp: "Kutsu (くつ)", q_en: "Shoes / Ayakkabı", ex: "Kutsu o nugimasu. (I take off my shoes.)" },
+        { q_jp: "Baggu (バッグ)", q_en: "Bag / Çanta", ex: "Kono baggu wa totemo oshare desu. (This bag is very stylish.)" },
+        { q_jp: "Hana (はな)", q_en: "Flower / Çiçek", ex: "Haha ni hana o agemashita. (I gave flowers to my mother.)" },
+        { q_jp: "Hankachi (ハンカチ)", q_en: "Handkerchief / Mendil", ex: "Hankachi de te o fukimasu. (I wipe my hands with a handkerchief.)" },
+        { q_jp: "Fuku (ふく)", q_en: "Clothes / Kıyafet", ex: "Atarashii fuku o kaimashoo. (Let's buy new clothes.)" },
+        { q_jp: "Keeki (ケーキ)", q_en: "Cake / Pasta", ex: "Oishii keeki o tabemashita. (I ate a delicious cake.)" },
+        { q_jp: "Chokoreeto (チョコレート)", q_en: "Chocolate / Çikolata", ex: "Chokoreeto o moraimashita. (I received chocolate.)" },
+        { q_jp: "Tanjoobi (たんじょうび)", q_en: "Birthday / Doğum günü", ex: "Tanjoobi omedetoo! (Happy Birthday!)" },
+        { q_jp: "Agemasu (あげます)", q_en: "To give / Vermek", ex: "Chichi ni tokei o agemashita. (I gave a watch to my father.)" },
+        { q_jp: "Moraimasu (もらいます)", q_en: "To receive / Almak", ex: "Ani ni nooto o moraimashita. (I received a notebook from my big brother.)" },
+        { q_jp: "Kakkoii (かっこいい)", q_en: "Cool / Good looking / Havalı", ex: "Kono kuruma wa kakkoii desu ne. (This car is cool, isn't it?)" },
+        { q_jp: "Hoshii (ほしい)", q_en: "To want / İstemek", ex: "Atarashii pasokon ga hoshii desu. (I want a new PC.)" },
+        { q_jp: "Oshare (おしゃれな)", q_en: "Stylish / Fashionable / Şık", ex: "Oshare na mise desu ne. (It is a stylish shop, isn't it?)" },
+        { q_jp: "Takusan (たくさん)", q_en: "Many / A lot / Çok", ex: "Omiyage o takusan kaimashita. (I bought a lot of souvenirs.)" },
+        { q_jp: "Ko (～こ)", q_en: "Counter for small objects / Tane", ex: "Ringo o go-ko kaimashita. (I bought five apples.)" },
+        { q_jp: "Satsu (～さつ)", q_en: "Counter for books / Tane", ex: "Hon o ni-satsu kaimasu. (I will buy two books.)" },
+        { q_jp: "Hon/Pon/Bon (～ほん)", q_en: "Counter for long objects", ex: "Kasa o san-bon kaimashita. (I bought three umbrellas.)" },
+        { q_jp: "Mai (～まい)", q_en: "Counter for flat objects", ex: "T-shatsu o ni-mai kaimasu. (I will buy two T-shirts.)" },
+        { q_jp: "Omoshiroi (おもしろい)", q_en: "Interesting / Funny / İlginç", ex: "Kono hon wa omoshiroi desu. (This book is interesting.)" },
+        { q_jp: "Nihon-teki (にほんてきな)", q_en: "Japanese-style / Japon tarzı", ex: "Nihon-teki na omiyage ga hoshii desu. (I want a Japanese-style souvenir.)" },
+        { q_jp: "Kaemasu (かえます)", q_en: "Can buy / Satın alabilmek", ex: "Doko de kaemasu ka? (Where can I buy it?)" },
+        { q_jp: "Koo yatte (こうやって)", q_en: "Like this / In this way / Bu şekilde", ex: "Koo yatte origami o tsumimasu. (Fold origami like this.)" }
+    ];
+
+    const chapter16 = [
+        { q_jp: "Suutsu (スーツ)", q_en: "Suit / Takım elbise", ex: "Kuroi suutsu o kite imasu. (I am wearing a black suit.)" },
+        { q_jp: "Sukaato (スカート)", q_en: "Skirt / Etek", ex: "Nagai sukaato o kaimashita. (I bought a long skirt.)" },
+        { q_jp: "Wanpiisu (ワンピース)", q_en: "Dress / Elbise", ex: "Kirei na wanpiisu desu ne. (That is a beautiful dress, isn't it?)" },
+        { q_jp: "Kooto (コート)", q_en: "Coat / Kaban", ex: "Fuyu wa kooto o kimasu. (I wear a coat in winter.)" },
+        { q_jp: "Jiinzu (ジーンズ)", q_en: "Jeans / Kot pantolon", ex: "Jiinzu o haite imasu. (I am wearing jeans.)" },
+        { q_jp: "Pantsu (パンツ)", q_en: "Pants / Pantolon", ex: "Atarashii pantsu ga hoshii desu. (I want new pants.)" },
+        { q_jp: "Jaketto (ジャケット)", q_en: "Jacket / Ceket", ex: "Jaketto o nugimasu. (I take off my jacket.)" },
+        { q_jp: "Kutsushita (くつした)", q_en: "Socks / Çorap", ex: "Shiroi kutsushita o hakimasu. (I put on white socks.)" },
+        { q_jp: "Nekutai (ネクタイ)", q_en: "Tie / Kıravat", ex: "Akai nekutai o shite imasu. (He is wearing a red tie.)" },
+        { q_jp: "Iro (いろいろ)", q_en: "Color / Renk", ex: "Suki na iro wa nan desu ka? (What is your favorite color?)" },
+        { q_jp: "Ao (あお)", q_en: "Blue / Mavi", ex: "Ao na sora ga kirei desu. (The blue sky is beautiful.)" },
+        { q_jp: "Aka (あか)", q_en: "Red / Kırmızı", ex: "Akai hana o kaimashita. (I bought a red flower.)" },
+        { q_jp: "Pinku (ピンク)", q_en: "Pink / Pembe", ex: "Pinku no sukaato o hakimasu. (I wear a pink skirt.)" },
+        { q_jp: "Ki-iro (きいろ)", q_en: "Yellow / Sarı", ex: "Ki-iro no shatsu o kimasu. (I wear a yellow shirt.)" },
+        { q_jp: "Midori (みどり)", q_en: "Green / Yeşil", ex: "Midori no yasai o tabemasu. (I eat green vegetables.)" },
+        { q_jp: "Kuro (くろ)", q_en: "Black / Siyah", ex: "Kuroi kutsu o hakimasu. (I wear black shoes.)" },
+        { q_jp: "Shiro (しろ)", q_en: "White / Beyaz", ex: "Shiroi fuku ga suki desu. (I like white clothes.)" },
+        { q_jp: "Chairo (ちゃいろ)", q_en: "Brown / Kahverengi", ex: "Chairo no baggu o moraimashita. (I received a brown bag.)" },
+        { q_jp: "Ten-in (てんいん)", q_en: "Shop Clerk / Satış görevlisi", ex: "Ten-in ni kikimasu. (I will ask the shop clerk.)" },
+        { q_jp: "Hyaku (ひゃく)", q_en: "100 / Yüz", ex: "Kore wa hyaku-en desu. (This is 100 yen.)" },
+        { q_jp: "Sen (せん)", q_en: "1,000 / Bin", ex: "Sen-en kudasai. (1,000 yen, please.)" },
+        { q_jp: "Man (まん)", q_en: "10,000 / On bin", ex: "Ichiman-en wa takai desu. (10,000 yen is expensive.)" },
+        { q_jp: "Kimasu (きます)", q_en: "To wear (upper body) / Giymek", ex: "Shatsu o kimasu. (I put on a shirt.)" },
+        { q_jp: "Hakimasu (はきます)", q_en: "To wear (lower body) / Giymek", ex: "Kutsu o hakimasu. (I put on shoes.)" },
+        { q_jp: "Kite mite mo ii desu ka? (きいてみてもいいですか)", q_en: "May I try it on? / Giyip bakabilir miyim?", ex: "Sumimasen, kore kite mite mo ii desu ka?" },
+        { q_jp: "Yoku niaimasu yo (よくにあいますよ)", q_en: "It suits you well / Çok yakıştı", ex: "Sono kooto, yoku niaimasu yo! (That coat suits you well!)" },
+        { q_jp: "Motto (もっと)", q_en: "More / Daha", ex: "Motto yasui fuku ga arimasu ka? (Are there any cheaper clothes?)" }
+    ];
+
+    const chapter17 = [
+        { q_jp: "Sooji (そうじ)", q_en: "Cleaning / Temizlik", ex: "Heya no sooji o shimasu. (I clean the room.)" },
+        { q_jp: "Baabekyuu (バーベキュー)", q_en: "BBQ / Barbekü", ex: "Niwa de baabekyuu o shimashita. (We had a BBQ in the garden.)" },
+        { q_jp: "Hanashi (はなし)", q_en: "Talk / Story / Konuşma", ex: "Omoshiroi hanashi o kikimashita. (I heard an interesting story.)" },
+        { q_jp: "Hanabi-taikai (はなびたいかい)", q_en: "Fireworks Display / Havai fişek gösterisi", ex: "Hanabi-taikai wa kirei deshita. (The fireworks display was beautiful.)" },
+        { q_jp: "Shoppingu-sentaa (ショッピングセンター)", q_en: "Shopping Center / Alışveriş merkezi", ex: "Shoppingu-sentaa de kaimono o shimasu. (I shop at the shopping center.)" },
+        { q_jp: "Mago (まご)", q_en: "Grandchild / Torun", ex: "Mago ga hitori imasu. (I have one grandchild.)" },
+        { q_jp: "Asobimasu (あそびます)", q_en: "To play / To have fun / Eğlenmek", ex: "Kodomo to kooen de asobimasu. (I play in the park with my child.)" },
+        { q_jp: "Ureshii (うれしい)", q_en: "Happy / Glad / Sevinçli", ex: "Purezento o moratte, ureshii desu. (I am happy to receive a gift.)" },
+        { q_jp: "Omoshiroi (おもしろい)", q_en: "Interesting / Funny / İlginç", ex: "Kono eiga wa omoshiroi desu. (This movie is interesting.)" },
+        { q_jp: "Tanoshii (たのしい)", q_en: "Fun / Enjoyable / Eğlenceli", ex: "Ryokou wa tanoshii desu. (Traveling is fun.)" },
+        { q_jp: "Taihen (たいへんな)", q_en: "Tough / Hard / Zor, zahmetli", ex: "Shigoto wa taihen desu. (Work is tough.)" },
+        { q_jp: "Ichiban (いちばん)", q_en: "The best / Number one / Birinci", ex: "Sushi ga ichiban suki desu. (I like sushi the best.)" },
+        { q_jp: "Totemo (とても)", q_en: "Very / Çok", ex: "Kyou wa totemo atsui desu. (Today is very hot.)" },
+        { q_jp: "Doo deshita ka? (どうでしたか)", q_en: "How was it? / Nasıldı?", ex: "Ryokou wa doo deshita ka? (How was the trip?)" },
+        { q_jp: "Arubaito (アルバイト)", q_en: "Part-time job / Part-time iş", ex: "Konbini de arubaito o shimasu. (I work a part-time job at a convenience store.)" },
+        { q_jp: "Sentaku (せんたく)", q_en: "Laundry / Çamaşır", ex: "Kyou wa sentaku o shimasu. (I will do the laundry today.)" },
+        { q_jp: "Karaoke (カラオケ)", q_en: "Karaoke", ex: "Tomodachi to karaoke ni ikimasu. (I go to karaoke with friends.)" },
+        { q_jp: "Osake (おさけ)", q_en: "Alcohol / Sake / İçki", ex: "Osake wa amari nomimasen. (I don't drink alcohol much.)" },
+        { q_jp: "Aimasu (あいます)", q_en: "To meet / Buluşmak", ex: "Eki de tomodachi ni aimasu. (I meet a friend at the station.)" },
+        { q_jp: "Utaimasu (うたいます)", q_en: "To sing / Şarkı söylemek", ex: "Uta o utaimashou. (Let's sing a song.)" },
+        { q_jp: "Tsukaremasu (つかれます)", q_en: "To get tired / Yorulmak", ex: "Shigoto de tsukaremashita. (I got tired from work.)" },
+        { q_jp: "Ooi (おおい)", q_en: "Many / A lot / Çok", ex: "Tookyoo wa hito ga ooi desu. (There are many people in Tokyo.)" },
+        { q_jp: "Subarashii (すばらしい)", q_en: "Wonderful / Mükemmel", ex: "Subarashii keshiki desu ne. (It is a wonderful scenery, isn't it?)" },
+        { q_jp: "Mata (また)", q_en: "Again / Tekrar", ex: "Mata ashita aimashou. (Let's meet again tomorrow.)" },
+        { q_jp: "Doko nimo ikimasen deshita (どこにも いきませんでした)", q_en: "Didn't go anywhere / Hiçbir yere gitmedim", ex: "Yasumi wa doko nimo ikimasen deshita. (I didn't go anywhere on my holiday.)" },
+        { q_jp: "Nani mo shimasen deshita (なにも しませんでした)", q_en: "Didn't do anything / Hiçbir şey yapmadım", ex: "Kinoo wa nani mo shimasen deshita. (I didn't do anything yesterday.)" }
+    ];
+
+    const chapter18 = [
+        { q_jp: "Kabuki (かぶき)", q_en: "Kabuki (Japanese Theater) / Kabuki", ex: "Kabuki o mimasu. (I watch Kabuki.)" },
+        { q_jp: "Kimono (きもの)", q_en: "Kimono", ex: "Kimono o kite imasu. (She is wearing a kimono.)" },
+        { q_jp: "Shinkansen (しんかんせん)", q_en: "Bullet Train / Hızlı tren", ex: "Shinkansen wa hayai desu. (The bullet train is fast.)" },
+        { q_jp: "Aisukuriimu (アイスクリーム)", q_en: "Ice Cream / Dondurma", ex: "Aisukuriimu ga suki desu. (I like ice cream.)" },
+        { q_jp: "Benkyoo (べんきょう)", q_en: "Study / Lesson / Çalışma, ders", ex: "Mainichi nihongo o benkyoo-shimasu. (I study Japanese every day.)" },
+        { q_jp: "Ryokoo (りょこう)", q_en: "Travel / Trip / Seyahat", ex: "Ryokoo wa doo deshita ka? (How was the trip?)" },
+        { q_jp: "Nippon (にっぽん)", q_en: "Japan / Japonya", ex: "Nippon wa kiree na kuni desu. (Japan is a beautiful country.)" },
+        { q_jp: "Asakusa (あさくさ)", q_en: "Asakusa (Place in Tokyo)", ex: "Asakusa ni o-tera ga arimasu. (There is a temple in Asakusa.)" },
+        { q_jp: "Shibuya (しぶや)", q_en: "Shibuya (Place in Tokyo)", ex: "Shibuya wa nigiyaka desu. (Shibuya is lively.)" },
+        { q_jp: "Yokohama (よこはま)", q_en: "Yokohama (City in Japan)", ex: "Yokohama wa umi no chikaku desu. (Yokohama is near the sea.)" },
+        { q_jp: "Nagasaki (ながさき)", q_en: "Nagasaki (City in Japan)", ex: "Nagasaki wa tooi desu. (Nagasaki is far.)" },
+        { q_jp: "Tookyoo-Tawaa (とうきょうタワー)", q_en: "Tokyo Tower / Tokyo Kulesi", ex: "Tookyoo-Tawaa wa takai desu. (Tokyo Tower is tall.)" },
+        { q_jp: "Yasumimasu (やすみます)", q_en: "To rest / take a break / Dinlenmek", ex: "Chotto yasumimashou. (Let's rest for a bit.)" },
+        { q_jp: "Tsumaranai (つまらない)", q_en: "Boring / Sıkıcı", ex: "Kono hon wa tsumaranai desu. (This book is boring.)" },
+        { q_jp: "Muzukashii (むずかしい)", q_en: "Difficult / Zor", ex: "Kanji wa muzukashii desu. (Kanji is difficult.)" },
+        { q_jp: "Yasashii (やさしい)", q_en: "Easy / Kind / Kolay", ex: "Kono tesuto wa yasashii desu. (This test is easy.)" },
+        { q_jp: "Sorekara (それから)", q_en: "And then / After that / Sonra", ex: "Kyooto ni ikimashita. Sorekara, Oosaka ni ikimashita. (I went to Kyoto. And then, I went to Osaka.)" },
+        { q_jp: "Demo (でも)", q_en: "But / Ama", ex: "Nihon ryoori wa oishii desu. Demo, takai desu. (Japanese food is delicious. But, it is expensive.)" },
+        { q_jp: "Tsugi (つぎ)", q_en: "Next / Sıradaki", ex: "Tsugi wa Asakusa ni ikimashou. (Let's go to Asakusa next.)" },
+        { q_jp: "Kuruma (くるま)", q_en: "Car / Araba", ex: "Kuruma de Hiroshima ni ikimasu. (I am going to Hiroshima by car.)" },
+        { q_jp: "Hikooki (ひこうき)", q_en: "Airplane / Uçak", ex: "Hikooki wa hayai desu ne. (Airplanes are fast, aren't they?)" },
+        { q_jp: "Fune (ふね)", q_en: "Boat / Ship / Gemi", ex: "Fune ni norimasu. (I get on a boat.)" },
+        { q_jp: "Tenpura (てんぷら)", q_en: "Tempura", ex: "Tenpura o tabemashita. (I ate tempura.)" },
+        { q_jp: "Kyooto (きょうと)", q_en: "Kyoto", ex: "Kyooto wa furui machi desu. (Kyoto is an old city.)" },
+        { q_jp: "Hiroshima (ひろしま)", q_en: "Hiroshima", ex: "Hiroshima ni ikimashita. (I went to Hiroshima.)" },
+        { q_jp: "Kotoshi (ことし)", q_en: "This year / Bu yıl", ex: "Kotoshi wa ryokoo-shimasen. (I won't travel this year.)" },
+        { q_jp: "Kyonen (きょねん)", q_en: "Last year / Geçen yıl", ex: "Kyonen, Nippon ni kimashita. (Last year, I came to Japan.)" },
+        { q_jp: "Obaachan (おばあちゃん)", q_en: "Grandmother / Büyükanne", ex: "Obaachan wa Oosaka ni sunde imasu. (My grandma lives in Osaka.)" },
+        { q_jp: "Kaimasu (かえます)", q_en: "To buy / Satın almak", ex: "Omiyage o kaimasu. (I will buy souvenirs.)" },
+        { q_jp: "Tomarimasu (とまります)", q_en: "To stay (overnight) / Konaklamak", ex: "Hoteru ni tomarimasu. (I will stay at a hotel.)" },
+        { q_jp: "Nagai (ながい)", q_en: "Long / Uzun", ex: "Yasumi wa nagai desu ka? (Is the holiday long?)" },
+        { q_jp: "Nichime (～にちめ)", q_en: "Day number... / ...ncü gün", ex: "Ryokoo no futsu-ka-me desu. (It's the second day of the trip.)" }
+    ];
+
+    const verbs = [
+        { q_jp: "Arimasu (あります)", q_en: "To exist (inanimate)", ex: "Hon ga arimasu. (There is a book.)" },
+        { q_jp: "Imasu (います)", q_en: "To exist (animate)", ex: "Neko ga imasu. (There is a cat.)" },
+        { q_jp: "Tabemasu (食べます)", q_en: "To eat", ex: "Ringo o tabemasu. (I eat an apple.)" },
+        { q_jp: "Nomimasu (飲みます)", q_en: "To drink", ex: "Mizu o nomimasu. (I drink water.)" },
+        { q_jp: "Ikimasu (行きます)", q_en: "To go", ex: "Gakkou ni ikimasu. (I go to school.)" },
+        { q_jp: "Kimasu (来ます)", q_en: "To come", ex: "Tomodachi ga kimasu. (A friend is coming.)" },
+        { q_jp: "Kaerimasu (帰ります)", q_en: "To return home", ex: "Uchi ni kaerimasu. (I'm going home.)" },
+        { q_jp: "Shimasu (します)", q_en: "To do", ex: "Sakkaa o shimasu. (I play soccer.)" },
+        { q_jp: "Mimasu (見ます)", q_en: "To see / watch", ex: "Terebi o mimasu. (I watch TV.)" },
+        { q_jp: "Kikimasu (聞きます)", q_en: "To listen / ask", ex: "Ongaku o kikimasu. (I listen to music.)" },
+        { q_jp: "Yomimasu (読みます)", q_en: "To read", ex: "Hon o yomimasu. (I read a book.)" },
+        { q_jp: "Kakimasu (書きます)", q_en: "To write", ex: "Tegami o kakimasu. (I write a letter.)" },
+        { q_jp: "Kaimasu (買います)", q_en: "To buy", ex: "Pan o kaimasu. (I buy bread.)" },
+        { q_jp: "Torimasu (撮ります)", q_en: "To take (photo)", ex: "Shashin o torimasu. (I take a photo.)" },
+        { q_jp: "Tsukurimasu (作ります)", q_en: "To make", ex: "Yuushoku o tsukurimasu. (I make dinner.)" },
+        { q_jp: "Tsukaimasu (使います)", q_en: "To use", ex: "Pen o tsukaimasu. (I use a pen.)" },
+        { q_jp: "Hanashimasu (話します)", q_en: "To speak", ex: "Nihongo o hanashimasu. (I speak Japanese.)" },
+        { q_jp: "Iimasu (言います)", q_en: "To say", ex: "Namae o iimasu. (I say my name.)" },
+        { q_jp: "Wakarimasu (分かります)", q_en: "To understand", ex: "Eigo ga wakarimasu. (I understand English.)" },
+        { q_jp: "Shirimasu (知ります)", q_en: "To know", ex: "Michi o shirimasu. (I know the way.)" },
+        { q_jp: "Nemasu (寝ます)", q_en: "To sleep", ex: "Juuji ni nemasu. (I sleep at 10:00.)" },
+        { q_jp: "Okimasu (起きます)", q_en: "To wake up", ex: "Rokuji ni okimasu. (I wake up at 6:00.)" },
+        { q_jp: "Machimasu (待ちます)", q_en: "To wait", ex: "Chotto machimasu. (I'll wait a bit.)" },
+        { q_jp: "Mochimasu (持ちます)", q_en: "To hold / carry", ex: "Baggu o mochimasu. (I carry a bag.)" },
+        { q_jp: "Aimasu (会います)", q_en: "To meet", ex: "Tomodachi ni aimasu. (I meet a friend.)" },
+        { q_jp: "Asobimasu (遊びます)", q_en: "To play", ex: "Kouen de asobimasu. (I play at the park.)" },
+        { q_jp: "Isogimasu (急ぎます)", q_en: "To hurry", ex: "Eki e isogimasu. (I hurry to the station.)" },
+        { q_jp: "Hairimasu (入ります)", q_en: "To enter", ex: "Heya ni hairimasu. (I enter the room.)" },
+        { q_jp: "Demasu (出ます)", q_en: "To leave / exit", ex: "Ie o demasu. (I leave the house.)" },
+        { q_jp: "Owarimasu (終わります)", q_en: "To finish", ex: "Shigoto ga owarimasu. (Work finishes.)" },
+        { q_jp: "Hajimemasu (始めます)", q_en: "To start", ex: "Benkyou o hajimemasu. (I start studying.)" },
+        { q_jp: "Agemasu (あげます)", q_en: "To give", ex: "Purezento o agemasu. (I give a gift.)" },
+        { q_jp: "Moraimasu (もらいます)", q_en: "To receive", ex: "Hana o moraimasu. (I receive flowers.)" },
+        { q_jp: "Kashimasu (貸します)", q_en: "To lend", ex: "Okane o kashimasu. (I lend money.)" },
+        { q_jp: "Karimasu (借ります)", q_en: "To borrow", ex: "Hon o karimasu. (I borrow a book.)" },
+        { q_jp: "Oshiemasu (教えます)", q_en: "To teach", ex: "Kanji o oshiemasu. (I teach Kanji.)" },
+        { q_jp: "Naraimasu (習います)", q_en: "To learn", ex: "Dansu o naraimasu. (I learn dance.)" },
+        { q_jp: "Kakarimasu (かかります)", q_en: "To take (time/money)", ex: "Ichijikan kakarimasu. (It takes 1 hour.)" },
+        { q_jp: "Suwarimasu (座ります)", q_en: "To sit", ex: "Isu ni suwarimasu. (I sit on a chair.)" },
+        { q_jp: "Tachimasu (立ちます)", q_en: "To stand", ex: "Heya de tachimasu. (I stand in the room.)" },
+        { q_jp: "Okimasu (置きます)", q_en: "To put / place", ex: "Koko ni okimasu. (I put it here.)" },
+        { q_jp: "Haraimasu (払います)", q_en: "To pay", ex: "Okane o haraimasu. (I pay money.)" },
+        { q_jp: "Araimasu (洗います)", q_en: "To wash", ex: "Te o araimasu. (I wash my hands.)" },
+        { q_jp: "Utaimasu (歌います)", q_en: "To sing", ex: "Uta o utaimasu. (I sing a song.)" },
+        { q_jp: "Odorimasu (踊ります)", q_en: "To dance", ex: "Issho ni odorimasu. (We dance together.)" },
+        { q_jp: "Hashirimasu (走ります)", q_en: "To run", ex: "Michi o hashirimasu. (I run on the road.)" },
+        { q_jp: "Arukimasu (歩きます)", q_en: "To walk", ex: "Uchi made arukimasu. (I walk to home.)" },
+        { q_jp: "Oyogimasu (泳ぎます)", q_en: "To swim", ex: "Umi de oyogimasu. (I swim in the sea.)" },
+        { q_jp: "Norimasu (乗ります)", q_en: "To ride / board", ex: "Basu ni norimasu. (I board the bus.)" },
+        { q_jp: "Orimasu (降ります)", q_en: "To get off", ex: "Densha o orimasu. (I get off the train.)" }
+    ];
+
+    const nouns = [
+        { q_jp: "Watashi (私)", q_en: "I / Me", ex: "Watashi wa gakusei desu. (I am a student.)" },
+        { q_jp: "Anata (あなた)", q_en: "You", ex: "Anata wa dare desu ka? (Who are you?)" },
+        { q_jp: "Hito (人)", q_en: "Person", ex: "Ano hito wa yasashii desu. (That person is kind.)" },
+        { q_jp: "Kodomo (子供)", q_en: "Child", ex: "Kodomo ga imasu. (There is a child.)" },
+        { q_jp: "Tomodachi (友達)", q_en: "Friend", ex: "Tomodachi to aimasu. (I meet a friend.)" },
+        { q_jp: "Kazoku (家族)", q_en: "Family", ex: "Kazoku wa genki desu. (My family is well.)" },
+        { q_jp: "Kuruma (車)", q_en: "Car", ex: "Kuruma ga hoshii desu. (I want a car.)" },
+        { q_jp: "Densha (電車)", q_en: "Train", ex: "Densha ni norimasu. (I board the train.)" },
+        { q_jp: "Eki (駅)", q_en: "Station", ex: "Eki wa doko desu ka? (Where is the station?)" },
+        { q_jp: "Gakkou (学校)", q_en: "School", ex: "Gakkou ni ikimasu. (I go to school.)" },
+        { q_jp: "Shigoto (仕事)", q_en: "Work / Job", ex: "Shigoto ga isogashii desu. (Work is busy.)" },
+        { q_jp: "Kaisha (会社)", q_en: "Company / Office", ex: "Kaisha ni ikimasu. (I go to the office.)" },
+        { q_jp: "Mise (店)", q_en: "Shop / Store", ex: "Chiisai mise desu. (It is a small shop.)" },
+        { q_jp: "Uchi (家)", q_en: "Home / House", ex: "Uchi ni kaerimasu. (I return home.)" },
+        { q_jp: "Heya (部屋)", q_en: "Room", ex: "Heya wa kirei desu. (The room is clean.)" },
+        { q_jp: "Namae (名前)", q_en: "Name", ex: "Namae wa nan desu ka? (What is your name?)" },
+        { q_jp: "Hon (本)", q_en: "Book", ex: "Hon o yomimasu. (I read a book.)" },
+        { q_jp: "Mizu (水)", q_en: "Water", ex: "Mizu o nomimasu. (I drink water.)" },
+        { q_jp: "Tabemono (食べ物)", q_en: "Food", ex: "Tabemono o kaimasu. (I buy food.)" },
+        { q_jp: "Nomimono (飲み物)", q_en: "Drink / Beverage", ex: "Nomimono ga arimasu. (There is a drink.)" },
+        { q_jp: "Asagohan (朝ご飯)", q_en: "Breakfast", ex: "Asagohan o tabemasu. (I eat breakfast.)" },
+        { q_jp: "Hirugohan (昼ご飯)", q_en: "Lunch", ex: "Hirugohan wa nan desu ka? (What is for lunch?)" },
+        { q_jp: "Bangohan (晩ご飯)", q_en: "Dinner", ex: "Bangohan o tsukurimasu. (I make dinner.)" },
+        { q_jp: "Okane (お金)", q_en: "Money", ex: "Okane ga arimasu. (I have money.)" },
+        { q_jp: "Jikan (時間)", q_en: "Time", ex: "Jikan ga arimasen. (I don't have time.)" },
+        { q_jp: "Kyou (今日)", q_en: "Today", ex: "Kyou wa getsuyoubi desu. (Today is Monday.)" },
+        { q_jp: "Ashita (明日)", q_en: "Tomorrow", ex: "Ashita wa yasumi desu. (Tomorrow is a holiday.)" },
+        { q_jp: "Kinou (昨日)", q_en: "Yesterday", ex: "Kinou wa ame deshita. (Yesterday it was rain.)" },
+        { q_jp: "Toki (時)", q_en: "Hour / Time", ex: "Nanji desu ka? (What time is it?)" },
+        { q_jp: "Nichi (日)", q_en: "Day / Sun", ex: "Ii nichi desu ne. (It's a good day, isn't it?)" },
+        { q_jp: "Ima (今)", q_en: "Now", ex: "Ima nanji desu ka? (What time is it now?)" },
+        { q_jp: "Machi (町)", q_en: "Town / City", ex: "Nigiyaka na machi desu. (It's a lively town.)" },
+        { q_jp: "Michi (道)", q_en: "Road / Way", ex: "Michi o arukimasu. (I walk on the road.)" },
+        { q_jp: "Soto (外)", q_en: "Outside", ex: "Soto wa samui desu. (It is cold outside.)" },
+        { q_jp: "Naka (中)", q_en: "Inside", ex: "Hako no naka desu. (It is inside the box.)" },
+        { q_jp: "Kuni (国)", q_en: "Country", ex: "Kuni wa doko desu ka? (Where is your country?)" },
+        { q_jp: "Nihongo (日本語)", q_en: "Japanese language", ex: "Nihongo o benkyou shimasu. (I study Japanese.)" },
+        { q_jp: "Eigo (英語)", q_en: "English language", ex: "Eigo ga wakarimasu. (I understand English.)" },
+        { q_jp: "Kaban (鞄)", q_en: "Bag", ex: "Kuroi kaban desu. (It is a black bag.)" },
+        { q_jp: "Kutsu (靴)", q_en: "Shoes", ex: "Atarashii kutsu desu. (They are new shoes.)" },
+        { q_jp: "Fuku (服)", q_en: "Clothes", ex: "Fuku o kaimasu. (I buy clothes.)" },
+        { q_jp: "Denwa (電話)", q_en: "Phone", ex: "Denwa o shimasu. (I make a phone call.)" },
+        { q_jp: "Pasokon (パソコン)", q_en: "PC / Laptop", ex: "Pasokon o tsukaimasu. (I use a laptop.)" },
+        { q_jp: "Terebi (テレビ)", q_en: "TV", ex: "Terebi o mimasu. (I watch TV.)" },
+        { q_jp: "Yama (山)", q_en: "Mountain", ex: "Yama ga kirei desu. (The mountain is beautiful.)" },
+        { q_jp: "Umi (海)", q_en: "Sea / Ocean", ex: "Umi de oyogimasu. (I swim in the sea.)" },
+        { q_jp: "Inu (犬)", q_en: "Dog", ex: "Ookii inu desu. (It is a big dog.)" },
+        { q_jp: "Neko (猫)", q_en: "Cat", ex: "Neko ga suki desu. (I like cats.)" },
+        { q_jp: "Hana (花)", q_en: "Flower", ex: "Hana ga arimasu. (There is a flower.)" },
+        { q_jp: "Tenki (天気)", q_en: "Weather", ex: "Tenki ga ii desu. (The weather is good.)" }
+    ];
+
+    const adjectives = [
+        { q_jp: "Ooi (多い)", q_en: "Many / A lot", ex: "Hito ga ooi desu. (There are many people.)" },
+        { q_jp: "Sukunai (少ない)", q_en: "Few / Little", ex: "Okane ga sukunai desu. (I have little money.)" },
+        { q_jp: "Ookii (大きい)", q_en: "Big", ex: "Kono inu wa ookii desu. (This dog is big.)" },
+        { q_jp: "Chiisai (小さい)", q_en: "Small", ex: "Neko wa chiisai desu. (The cat is small.)" },
+        { q_jp: "Atarashii (新しい)", q_en: "New", ex: "Atarashii kuruma desu. (It is a new car.)" },
+        { q_jp: "Furui (古い)", q_en: "Old", ex: "Furui hon desu. (It is an old book.)" },
+        { q_jp: "Ii (いい)", q_en: "Good", ex: "Tenki ga ii desu. (The weather is good.)" },
+        { q_jp: "Warui (悪い)", q_en: "Bad", ex: "Kibun ga warui desu. (I feel bad/unwell.)" },
+        { q_jp: "Atsui (暑い)", q_en: "Hot (weather)", ex: "Kyou wa atsui desu. (Today is hot.)" },
+        { q_jp: "Samui (寒い)", q_en: "Cold (weather)", ex: "Fuyu wa samui desu. (Winter is cold.)" },
+        { q_jp: "Atsui (熱い)", q_en: "Hot (to touch)", ex: "Ocha ga atsui desu. (The tea is hot.)" },
+        { q_jp: "Tsumetai (冷たい)", q_en: "Cold (to touch)", ex: "Mizu ga tsumetai desu. (The water is cold.)" },
+        { q_jp: "Muzukashii (難しい)", q_en: "Difficult", ex: "Nihongo wa muzukashii desu. (Japanese is difficult.)" },
+        { q_jp: "Yasashii (易しい)", q_en: "Easy", ex: "Kono tesuto wa yasashii desu. (This test is easy.)" },
+        { q_jp: "Takai (高い)", q_en: "Expensive / Tall", ex: "Kono tokei wa takai desu. (This watch is expensive.)" },
+        { q_jp: "Yasui (安い)", q_en: "Cheap", ex: "Kono ringo wa yasui desu. (This apple is cheap.)" },
+        { q_jp: "Hikui (低い)", q_en: "Low / Short", ex: "Se ga hikui desu. (I am short in stature.)" },
+        { q_jp: "Omoshiroi (面白い)", q_en: "Interesting / Funny", ex: "Eiga wa omoshiroi desu. (The movie is interesting.)" },
+        { q_jp: "Tsumaranai (つまらない)", q_en: "Boring", ex: "Kono hon wa tsumaranai desu. (This book is boring.)" },
+        { q_jp: "Isogashii (忙しい)", q_en: "Busy", ex: "Kyou wa isogashii desu. (Today I am busy.)" },
+        { q_jp: "Oishii (美味しい)", q_en: "Delicious", ex: "Ramen wa oishii desu. (Ramen is delicious.)" },
+        { q_jp: "Mazui (まずい)", q_en: "Tastes bad", ex: "Kono kusuri wa mazui desu. (This medicine tastes bad.)" },
+        { q_jp: "Tanoshii (楽しい)", q_en: "Fun", ex: "Ryokou wa tanoshii desu. (Traveling is fun.)" },
+        { q_jp: "Shiroi (白い)", q_en: "White", ex: "Yuki wa shiroi desu. (Snow is white.)" },
+        { q_jp: "Kuroi (黒い)", q_en: "Black", ex: "Kuroi kaban desu. (It is a black bag.)" },
+        { q_jp: "Akai (赤い)", q_en: "Red", ex: "Akai hana desu. (It is a red flower.)" },
+        { q_jp: "Aoi (青い)", q_en: "Blue", ex: "Umi wa aoi desu. (The sea is blue.)" },
+        { q_jp: "Chikai (近い)", q_en: "Near", ex: "Eki wa chikai desu. (The station is near.)" },
+        { q_jp: "Tooi (遠い)", q_en: "Far", ex: "Gakkou wa tooi desu. (The school is far.)" },
+        { q_jp: "Hayai (早い)", q_en: "Early / Fast", ex: "Asa ga hayai desu. (The morning is early.)" },
+        { q_jp: "Osoi (遅い)", q_en: "Late / Slow", ex: "Kuruma wa osoi desu. (The car is slow.)" },
+        { q_jp: "Akarui (明るい)", q_en: "Bright", ex: "Heya ga akarui desu. (The room is bright.)" },
+        { q_jp: "Kurai (暗い)", q_en: "Dark", ex: "Soto wa kurai desu. (It is dark outside.)" },
+        { q_jp: "Semai (狭い)", q_en: "Narrow / Cramped", ex: "Heya wa semai desu. (The room is cramped.)" },
+        { q_jp: "Hiroi (広い)", q_en: "Wide / Spacious", ex: "Uchi wa hiroi desu. (The house is spacious.)" },
+        { q_jp: "Tsuyoi (強い)", q_en: "Strong", ex: "Kaze ga tsuyoi desu. (The wind is strong.)" },
+        { q_jp: "Yowai (弱い)", q_en: "Weak", ex: "Karada ga yowai desu. (My body is weak.)" },
+        { q_jp: "Kirei (きれい)", q_en: "Beautiful / Clean (Na)", ex: "Hana ga kirei desu. (The flower is beautiful.)" },
+        { q_jp: "Shizuka (静か)", q_en: "Quiet (Na)", ex: "Toshokan wa shizuka desu. (The library is quiet.)" },
+        { q_jp: "Nigiyaka (にぎやか)", q_en: "Lively (Na)", ex: "Machi wa nigiyaka desu. (The town is lively.)" },
+        { q_jp: "Benri (便利)", q_en: "Convenient (Na)", ex: "Basu wa benri desu. (The bus is convenient.)" },
+        { q_jp: "Fuben (不便)", q_en: "Inconvenient (Na)", ex: "Inaka wa fuben desu. (The countryside is inconvenient.)" },
+        { q_jp: "Hima (暇)", q_en: "Free / Not busy (Na)", ex: "Ashita wa hima desu. (I am free tomorrow.)" },
+        { q_jp: "Genki (元気)", q_en: "Healthy / Energetic (Na)", ex: "O-jiisan wa genki desu. (Grandpa is energetic.)" },
+        { q_jp: "Shinsetsu (親切)", q_en: "Kind (Na)", ex: "Tanaka-san wa shinsetsu desu. (Mr. Tanaka is kind.)" },
+        { q_jp: "Yuumei (有名)", q_en: "Famous (Na)", ex: "Fuji-san wa yuumei desu. (Mt. Fuji is famous.)" },
+        { q_jp: "Suki (好き)", q_en: "To like (Na)", ex: "Sushi ga suki desu. (I like sushi.)" },
+        { q_jp: "Kirai (嫌い)", q_en: "To dislike (Na)", ex: "Nattou ga kirai desu. (I dislike natto.)" },
+        { q_jp: "Jouzu (上手)", q_en: "Skillful (Na)", ex: "Uta ga jouzu desu. (You are good at singing.)" },
+        { q_jp: "Heta (下手)", q_en: "Unskillful (Na)", ex: "E ga heta desu. (I am bad at drawing.)" }
+    ];
+
+    const particles = [
+        { q_jp: "Wa (は)", q_en: "Topic Marker", ex: "Watashi wa gakusei desu. (As for me, I am a student.)" },
+        { q_jp: "Ga (が)", q_en: "Subject Marker", ex: "Neko ga imasu. (A cat is there.)" },
+        { q_jp: "O (を)", q_en: "Direct Object Marker", ex: "Ringo o tabemasu. (Eat an apple.)" },
+        { q_jp: "No (の)", q_en: "Possessive / Connector", ex: "Watashi no hon. (My book.)" },
+        { q_jp: "Ni (に)", q_en: "Destination / Time", ex: "Kyoto ni ikimasu. (Go to Kyoto.)" },
+        { q_jp: "E (へ)", q_en: "Direction", ex: "Uchi e kaerimasu. (Heading toward home.)" },
+        { q_jp: "De (で)", q_en: "Location of Action / Means", ex: "Hashi de tabemasu. (Eat with chopsticks.)" },
+        { q_jp: "To (と)", q_en: "Connection / With", ex: "Inu to neko. (Dog and cat.)" },
+        { q_jp: "Mo (も)", q_en: "Addition (Also / Too)", ex: "Watashi mo suki desu. (I like it too.)" },
+        { q_jp: "Kara (から)", q_en: "Starting point", ex: "Amerika kara kimashita. (I came from America.)" },
+        { q_jp: "Made (まで)", q_en: "Ending point", ex: "Eki made arukimasu. (I walk to the station.)" },
+{ q_jp: "Ka (か)", q_en: "Question Marker", ex: "Genki desu ka? (Are you well?)" },
+{ q_jp: "Ne (ね)", q_en: "Confirmation (Right?)", ex: "Oishii desu ne. (It's delicious, isn't it?)" },
+{ q_jp: "Yo (よ)", q_en: "Emphasis (I tell you!)", ex: "Atsui desu yo! (It's hot, I tell you!)" }
+];
+
+const questions = [
+{ q_jp: "Nani / Nan (何)", q_en: "What", ex: "Nan desu ka? (What is it?)" },
+{ q_jp: "Dare (誰)", q_en: "Who", ex: "Dare desu ka? (Who is it?)" },
+{ q_jp: "Doko (どこ)", q_en: "Where", ex: "Toire wa doko desu ka? (Where is the toilet?)" },
+{ q_jp: "Itsu (いつ)", q_en: "When", ex: "Tanjoubi wa itsu desu ka? (When is your birthday?)" },
+{ q_jp: "Doushite (どうして)", q_en: "Why", ex: "Doushite desu ka? (Why is that?)" },
+{ q_jp: "Dou (どう)", q_en: "How", ex: "Tenki wa dou desu ka? (How is the weather?)" },
+{ q_jp: "Ikura (いくら)", q_en: "How much", ex: "Kore wa ikura desu ka? (How much is this?)" },
+{ q_jp: "Ikutsu (いくつ)", q_en: "How many / How old", ex: "Ringo wa ikutsu desu ka? (How many apples?)" },
+{ q_jp: "Nan-ji (何時)", q_en: "What time", ex: "Ima nan-ji desu ka? (What time is it now?)" }
+];
+
+// Kana datasets
+const hiragana = [
+{ q_jp: "あ", q_en: "a", ex: "あさ (morning)" }, { q_jp: "い", q_en: "i", ex: "いぬ (dog)" }, { q_jp: "う", q_en: "u", ex: "うみ (sea)" }, { q_jp: "え", q_en: "e", ex: "えき (station)" }, { q_jp: "お", q_en: "o", ex: "おかね (money)" },
+{ q_jp: "か", q_en: "ka", ex: "かさ (umbrella)" }, { q_jp: "き", q_en: "ki", ex: "き (tree)" }, { q_jp: "く", q_en: "ku", ex: "くるま (car)" }, { q_jp: "け", q_en: "ke", ex: "けさ (this morning)" }, { q_jp: "こ", q_en: "ko", ex: "こども (child)" },
+{ q_jp: "さ", q_en: "sa", ex: "さかな (fish)" }, { q_jp: "し", q_en: "shi", ex: "しお (salt)" }, { q_jp: "す", q_en: "su", ex: "すし (sushi)" }, { q_jp: "せ", q_en: "se", ex: "せんせい (teacher)" }, { q_jp: "そ", q_en: "so", ex: "そら (sky)" },
+{ q_jp: "た", q_en: "ta", ex: "たべもの (food)" }, { q_jp: "ち", q_en: "chi", ex: "ちず (map)" }, { q_jp: "つ", q_en: "tsu", ex: "つき (moon)" }, { q_jp: "て", q_en: "te", ex: "てがみ (letter)" }, { q_jp: "と", q_en: "to", ex: "とけい (clock)" },
+{ q_jp: "な", q_en: "na", ex: "なつ (summer)" }, { q_jp: "に", q_en: "ni", ex: "にほん (Japan)" }, { q_jp: "ぬ", q_en: "nu", ex: "ぬの (cloth)" }, { q_jp: "ね", q_en: "ne", ex: "ねこ (cat)" }, { q_jp: "の", q_en: "no", ex: "のみもの (drink)" },
+{ q_jp: "は", q_en: "ha", ex: "はな (flower)" }, { q_jp: "ひ", q_en: "hi", ex: "ひこうき (airplane)" }, { q_jp: "ふ", q_en: "fu", ex: "ふゆ (winter)" }, { q_jp: "へ", q_en: "he", ex: "へや (room)" }, { q_jp: "ほ", q_en: "ho", ex: "ほし (star)" },
+{ q_jp: "ま", q_en: "ma", ex: "まど (window)" }, { q_jp: "み", q_en: "mi", ex: "みず (water)" }, { q_jp: "む", q_en: "mu", ex: "むし (insect)" }, { q_jp: "め", q_en: "me", ex: "めがね (glasses)" }, { q_jp: "も", q_en: "mo", ex: "もり (forest)" },
+{ q_jp: "や", q_en: "ya", ex: "やま (mountain)" }, { q_jp: "ゆ", q_en: "yu", ex: "ゆき (snow)" }, { q_jp: "よ", q_en: "yo", ex: "よる (night)" },
+{ q_jp: "ら", q_en: "ra", ex: "らいねん (next year)" }, { q_jp: "り", q_en: "ri", ex: "りんご (apple)" }, { q_jp: "る", q_en: "ru", ex: "るす (absence)" }, { q_jp: "れ", q_en: "re", ex: "れいぞうこ (refrigerator)" }, { q_jp: "ろ", q_en: "ro", ex: "ろく (six)" },
+{ q_jp: "わ", q_en: "wa", ex: "わたし (I)" }, { q_jp: "を", q_en: "wo", ex: "りんごを (apple + object marker)" }, { q_jp: "ん", q_en: "n", ex: "ほん (book)" }
+];
+
+const katakana = [
+{ q_jp: "ア", q_en: "a", ex: "アメリカ (America)" }, { q_jp: "イ", q_en: "i", ex: "イギリス (UK)" }, { q_jp: "ウ", q_en: "u", ex: "ウサギ (rabbit)" }, { q_jp: "エ", q_en: "e", ex: "エレベーター (elevator)" }, { q_jp: "オ", q_en: "o", ex: "オレンジ (orange)" },
+{ q_jp: "カ", q_en: "ka", ex: "カメラ (camera)" }, { q_jp: "キ", q_en: "ki", ex: "キャンプ (camp)" }, { q_jp: "ク", q_en: "ku", ex: "クラス (class)" }, { q_jp: "ケ", q_en: "ke", ex: "ケーキ (cake)" }, { q_jp: "コ", q_en: "ko", ex: "コーヒー (coffee)" },
+{ q_jp: "サ", q_en: "sa", ex: "サッカー (soccer)" }, { q_jp: "シ", q_en: "shi", ex: "システム (system)" }, { q_jp: "ス", q_en: "su", ex: "スープ (soup)" }, { q_jp: "セ", q_en: "se", ex: "セーター (sweater)" }, { q_jp: "ソ", q_en: "so", ex: "ソファ (sofa)" },
+{ q_jp: "タ", q_en: "ta", ex: "タクシー (taxi)" }, { q_jp: "チ", q_en: "chi", ex: "チーズ (cheese)" }, { q_jp: "ツ", q_en: "tsu", ex: "ツナ (tuna)" }, { q_jp: "テ", q_en: "te", ex: "テスト (test)" }, { q_jp: "ト", q_en: "to", ex: "トマト (tomato)" },
+{ q_jp: "ナ", q_en: "na", ex: "ナイフ (knife)" }, { q_jp: "ニ", q_en: "ni", ex: "ニュース (news)" }, { q_jp: "ヌ", q_en: "nu", ex: "ヌードル (noodles)" }, { q_jp: "ネ", q_en: "ne", ex: "ネット (net)" }, { q_jp: "ノ", q_en: "no", ex: "ノート (notebook)" },
+{ q_jp: "ハ", q_en: "ha", ex: "ハンバーガー (hamburger)" }, { q_jp: "ヒ", q_en: "hi", ex: "ヒーロー (hero)" }, { q_jp: "フ", q_en: "fu", ex: "フォーク (fork)" }, { q_jp: "ヘ", q_en: "he", ex: "ヘリコプター (helicopter)" }, { q_jp: "ホ", q_en: "ho", ex: "ホテル (hotel)" },
+{ q_jp: "マ", q_en: "ma", ex: "マンガ (manga)" }, { q_jp: "ミ", q_en: "mi", ex: "ミルク (milk)" }, { q_jp: "ム", q_en: "mu", ex: "ムービー (movie)" }, { q_jp: "メ", q_en: "me", ex: "メール (email)" }, { q_jp: "モ", q_en: "mo", ex: "モデル (model)" },
+{ q_jp: "ヤ", q_en: "ya", ex: "ヤマト (Yamato)" }, { q_jp: "ユ", q_en: "yu", ex: "ユニフォーム (uniform)" }, { q_jp: "ヨ", q_en: "yo", ex: "ヨーグルト (yogurt)" },
+{ q_jp: "ラ", q_en: "ra", ex: "ラジオ (radio)" }, { q_jp: "リ", q_en: "ri", ex: "リモコン (remote)" }, { q_jp: "ル", q_en: "ru", ex: "ルール (rule)" }, { q_jp: "レ", q_en: "re", ex: "レストラン (restaurant)" }, { q_jp: "ロ", q_en: "ro", ex: "ロボット (robot)" },
+{ q_jp: "ワ", q_en: "wa", ex: "ワイン (wine)" }, { q_jp: "ヲ", q_en: "wo", ex: "ヲタク (otaku)" }, { q_jp: "ン", q_en: "n", ex: "パン (bread)" }
+];
+
+const datasets = { verbs, nouns, adjectives, particles, questions, chapter1, chapter2, chapter3, chapter4, chapter5, chapter6, chapter7, chapter8, chapter9, chapter10, chapter11, chapter12, chapter13, chapter14, chapter15, chapter16, chapter17, chapter18, hiragana, katakana };
+
+let currentPool = [];
+let currentIndex = 0;
+let showJPFirst = true;
+
+function startQuiz() {
+const type = document.getElementById('vocab-type').value;
+const lang = document.getElementById('quiz-lang').value;
+showJPFirst = (lang === 'jp');
+const pool = datasets[type];
+if (!Array.isArray(pool)) { alert('No data for ' + type); return; }
+currentPool = [...pool];
+shuffle(currentPool);
+currentIndex = 0;
+document.getElementById('quiz-ui').classList.remove('hidden');
+nextQuestion();
+}
+
+function shuffle(array) {
+for (let i = array.length - 1; i > 0; i--) {
+const j = Math.floor(Math.random() * (i + 1));
+[array[i], array[j]] = [array[j], array[i]];
+}
+}
+
+function getSplitEx(exString) {
+if (!exString) return { jp: "", en: "" };
+const match = exString.match(/(.*)\((.*)\)/);
+return match ? { jp: match[1].trim(), en: match[2].trim() } : { jp: exString, en: "" };
+}
+
+function nextQuestion() {
+if (currentIndex >= currentPool.length) {
+alert("Category Finished!");
+startQuiz();
+return;
+}
+const item = currentPool[currentIndex];
+const exParts = getSplitEx(item.ex);
+document.getElementById('answer-container').classList.add('hidden');
+if (showJPFirst) {
+document.getElementById('question-text').innerText = item.q_jp;
+document.getElementById('example-prompt').innerText = "Example: " + exParts.jp;
+} else {
+document.getElementById('question-text').innerText = item.q_en;
+document.getElementById('example-prompt').innerText = "Example: " + exParts.en;
+}
+currentIndex++;
+}
+
+function showAnswer() {
+const item = currentPool[currentIndex - 1];
+const exParts = getSplitEx(item.ex);
+const container = document.getElementById('answer-container');
+if (showJPFirst) {
+document.getElementById('answer-text').innerText = item.q_en;
+document.getElementById('example-answer').innerText = "Translation: " + exParts.en;
+} else {
+document.getElementById('answer-text').innerText = item.q_jp;
+document.getElementById('example-answer').innerText = "Japanese: " + exParts.jp;
+}
+container.classList.remove('hidden');
+}
+</script>
+
+</body>
+</html>
